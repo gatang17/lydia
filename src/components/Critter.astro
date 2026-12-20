@@ -145,11 +145,13 @@ const lightY = direction === 'down' ? 80 : 67;
   }
 
   /* React to the CTA button, not the hero or the rest of the footer. */
-  :global(.cta:has(.btn-yellow:hover)) .critter-mouth,
-  :global(.cta:has(.btn-yellow:focus-visible)) .critter-mouth {
-    opacity: 1;
-    transform: scale(1);
-  }
+  :global(.cta:has(.btn:hover)) .critter-mouth,
+:global(.cta:has(.btn:focus-visible)) .critter-mouth {
+  opacity: 1;
+  transform: scale(1);
+}
+
+
 
   .critter-edge::after {
     content: '';

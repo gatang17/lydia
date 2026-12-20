@@ -104,6 +104,11 @@ p { margin: 0 0 1em; }
 .btn-outline { border-color: currentColor; background: transparent; }
 .btn svg { width: 16px; height: 16px; flex: none; }
 
+.btn-ink:hover {
+  background: var(--secondary);
+  color: var(--ink);
+}
+
 .text-link {
   display: inline-flex; align-items: center; gap: 10px; font-weight: 600;
   text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 4px;
