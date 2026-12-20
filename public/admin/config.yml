@@ -1,0 +1,112 @@
+# Decap CMS: Lydia edits the site at /admin. Every save is a commit to the repo,
+# and Vercel republishes the site automatically (about 1 minute).
+backend:
+  name: github
+  repo: gatang17/lydia
+  branch: main
+  auth_endpoint: api/auth
+
+# Run `npm run cms` next to `npm run dev` to edit locally without logging in.
+local_backend: true
+
+site_url: https://lydiacastro.vercel.app
+display_url: https://lydiacastro.vercel.app
+logo_url: /favicon.svg
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: Each project appears in Work, inside its category. Mark "Featured" to show it on the home page.
+    folder: src/content/projects
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [order, title, category]
+    summary: "{{title}} · {{category}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Category
+        name: category
+        widget: select
+        options:
+          - { label: Illustration, value: illustration }
+          - { label: Branding, value: branding }
+          - { label: Pattern Design, value: pattern-design }
+          - { label: Graphic Design, value: graphic-design }
+      - { label: Year, name: year, widget: number, value_type: int, required: false }
+      - { label: Short description, name: summary, widget: string, required: false, hint: "One line, used for sharing and search engines." }
+      - { label: Cover image, name: cover, widget: image, hint: "Shown in the grids, cropped to a vertical 4:5 rectangle." }
+      - label: Images
+        name: gallery
+        widget: list
+        summary: "{{fields.image}}"
+        fields:
+          - { label: Image, name: image, widget: image }
+          - { label: Caption, name: caption, widget: string, required: false }
+      - { label: Featured on home, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, default: 100, hint: "Lower numbers show first." }
+      - { label: Text, name: body, widget: markdown, required: false }
+
+  - name: pages
+    label: Pages & settings
+    files:
+      - name: home
+        label: Home page
+        file: src/data/home.json
+        fields:
+          - { label: Title lines (white), name: heroLines, widget: list, field: { label: Line, name: line, widget: string } }
+          - { label: Title highlight (yellow), name: heroHighlight, widget: string }
+          - { label: Intro, name: heroIntro, widget: text }
+          - { label: Hero illustration, name: heroImage, widget: image }
+          - { label: Hero illustration title, name: heroImageTitle, widget: string }
+          - { label: Hero illustration link, name: heroImageLink, widget: string, hint: "e.g. /project/claw-machine/" }
+          - { label: Work title, name: workTitle, widget: string }
+          - { label: Work intro, name: workIntro, widget: string }
+          - label: Carousel images
+            name: carousel
+            widget: list
+            hint: "Square crops, so any shape works."
+            fields: [{ label: Image, name: image, widget: image }]
+          - { label: Closing kicker, name: ctaKicker, widget: string }
+          - { label: Closing title, name: ctaTitle, widget: string }
+          - { label: Closing button, name: ctaButton, widget: string }
+      - name: about
+        label: About page
+        file: src/data/about.json
+        fields:
+          - { label: Title, name: title, widget: string }
+          - { label: Lead, name: lead, widget: text }
+          - { label: Text, name: body, widget: text, hint: "Leave an empty line between paragraphs." }
+          - { label: Photo, name: photo, widget: image }
+          - { label: Tools, name: tools, widget: list }
+      - name: services
+        label: Services page
+        file: src/data/services.json
+        fields:
+          - { label: Title, name: title, widget: string }
+          - { label: Intro, name: intro, widget: text }
+          - label: Services
+            name: items
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Text, name: text, widget: text }
+              - label: Linked category
+                name: category
+                widget: select
+                options: [illustration, branding, pattern-design, graphic-design]
+      - name: site
+        label: Contact & general
+        file: src/data/site.json
+        fields:
+          - { label: Name, name: name, widget: string }
+          - { label: Role, name: role, widget: string }
+          - { label: Email, name: email, widget: string }
+          - { label: Form endpoint (optional), name: formEndpoint, widget: string, required: false, hint: "Formspree URL. Empty = the form opens the visitor's email app." }
+          - { label: Instagram URL, name: instagram, widget: string, required: false }
+          - { label: Behance URL, name: behance, widget: string, required: false }
+          - { label: LinkedIn URL, name: linkedin, widget: string, required: false }
+          - { label: Footer line, name: footerLine, widget: string }

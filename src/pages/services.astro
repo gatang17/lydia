@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { categories } from '../lib/categories';
+import services from '../data/services.json';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const color = (slug: string) => categories.find((c) => c.slug === slug)?.color ?? 'var(--brand)';
+const cover = (slug: string) => projects.find((p) => p.data.category === slug)?.data.cover;
+---
+<Layout title="Services">
+  <PageHero title="Services" kicker="How I can help" intro={services.intro} />
+  <section class="section bg-secondary">
+    <div class="container">
+      <h2 class="title">{services.title}</h2>
+      <ol class="list">
+        {services.items.map((s, i) => (
+          <li style={`--c:${color(s.category)}`}>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <div class="body">
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <a class="text-link" href={`/work/${s.category}/`}>See {s.title.toLowerCase()} work <Icon name="arrowUpRight" /></a>
+            </div>
+            <div class="thumb"><img src={cover(s.category)} alt="" loading="lazy" width="300" height="300" /></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .title { max-width: 16ch; margin-bottom: 56px; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: grid; grid-template-columns: 80px 1fr 200px; gap: clamp(20px, 4vw, 56px); align-items: center; padding-block: 32px; border-top: 2px solid var(--ink); }
+  .list li:last-child { border-bottom: 2px solid var(--ink); }
+  .n { width: 64px; height: 64px; display: grid; place-items: center; background: var(--c); color: var(--ink); font-family: var(--font-display); font-size: 1.6rem; border: 3px solid var(--ink); }
+  .body p { max-width: 52ch; margin: 12px 0 18px; }
+  .thumb { aspect-ratio: 1; border: 6px solid var(--paper); background: var(--paper); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 700px) {
+    .list li { grid-template-columns: 1fr; }
+    .thumb { max-width: 220px; }
+  }
+</style>

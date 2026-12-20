@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+const links = [
+  { href: '/work/', label: 'Work' },
+  { href: '/services/', label: 'Services' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+const social = [
+  { href: site.instagram, label: 'Instagram' },
+  { href: site.behance, label: 'Behance' },
+  { href: site.linkedin, label: 'LinkedIn' },
+].filter((s) => s.href);
+---
+<footer class="site-footer bg-primary">
+  <div class="container">
+    <div class="top">
+      <p class="line">{site.footerLine}</p>
+      <ul>
+        {[...links, ...social].map((l) => (
+          <li><a href={l.href}>{l.label} <Icon name="arrowUpRight" /></a></li>
+        ))}
+      </ul>
+    </div>
+    <p class="monument" aria-hidden="true">{site.name}</p>
+    <div class="bottom">
+      <span>Made with ideas, color and lots of love.</span>
+      <span>© {new Date().getFullYear()} {site.name}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-top: 48px; overflow: hidden; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; border-top: 1px solid rgb(255 255 255 / .35); padding-top: 28px; }
+  .line { max-width: 28ch; margin: 0; }
+  ul { display: flex; flex-wrap: wrap; gap: 8px 28px; list-style: none; margin: 0; padding: 0; }
+  a { text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  a:hover { color: var(--secondary); }
+  a :global(svg) { width: 12px; height: 12px; }
+  .monument {
+    font-family: var(--font-display); text-transform: uppercase; color: var(--brand);
+    font-size: clamp(3rem, 13.2vw, 15.5rem); line-height: .85; margin: 48px 0 12px; white-space: nowrap; text-align: center;
+  }
+  .bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: .8rem; padding-bottom: 24px; }
+</style>

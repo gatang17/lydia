@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import about from '../data/about.json';
+import site from '../data/site.json';
+const paragraphs = about.body.split(/\n\s*\n/);
+---
+<Layout title="About" description={about.lead} image={about.photo}>
+  <PageHero title="About me" kicker={site.role} next="var(--brand)" />
+  <section class="section bg-brand">
+    <div class="container grid">
+      <div class="photo"><img src={about.photo} alt={`Portrait of ${site.name}`} width="600" height="760" /></div>
+      <div>
+        <h2>{about.title}</h2>
+        <p class="lead">{about.lead}</p>
+        {paragraphs.map((p) => <p>{p}</p>)}
+        <h3 class="tools-title">Tools</h3>
+        <ul class="tools">{about.tools.map((t) => <li>{t}</li>)}</ul>
+        <a class="btn btn-ink" href="/contact/">Let's work together <Icon name="arrowUpRight" /></a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(240px, 460px) 1fr; gap: clamp(40px, 7vw, 110px); align-items: start; }
+  .photo { position: relative; }
+  .photo::before { content: ''; position: absolute; inset: 24px -24px -24px 24px; background: var(--accent); }
+  .photo img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .lead { font-size: clamp(1.15rem, 1rem + .6vw, 1.6rem); margin: 28px 0; max-width: 34ch; }
+  .grid p { max-width: 60ch; }
+  .tools-title { font-size: 1.5rem; margin: 40px 0 16px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0 0 40px; }
+  .tools li { border: 2px solid var(--ink); padding: 6px 12px; font-weight: 600; font-size: .9rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .photo { max-width: 360px; } }
+</style>

@@ -1,0 +1,10 @@
+{
+  "title": "What I can do for you.",
+  "intro": "From a single character to a full brand, I bring color, shape and personality to your project.",
+  "items": [
+    { "title": "Illustration", "category": "illustration", "text": "Characters, scenes and editorial illustration with a warm, playful look." },
+    { "title": "Branding", "category": "branding", "text": "Logos, visual identities, packaging and everything a small brand needs to feel like itself." },
+    { "title": "Pattern Design", "category": "pattern-design", "text": "Repeat patterns built from simple geometric shapes, ready for print, textiles and products." },
+    { "title": "Graphic Design", "category": "graphic-design", "text": "Posters, album covers, t-shirts and merch that people actually want to keep." }
+  ]
+}

@@ -1,0 +1,29 @@
+---
+// Auto-scrolling strip: every piece is the same size and shape, with a white border.
+interface Props { images: { image: string; alt?: string }[] }
+const { images } = Astro.props;
+const loop = [...images, ...images];
+---
+<div class="carousel" aria-label="Selection of artwork">
+  <ul class="track">
+    {loop.map((item, i) => (
+      <li aria-hidden={i >= images.length ? 'true' : undefined}>
+        <img src={item.image} alt={i >= images.length ? '' : (item.alt ?? '')} loading="lazy" decoding="async" width="240" height="240" />
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .carousel { overflow: hidden; width: 100%; padding-block: 8px; }
+  .track {
+    --tile: clamp(140px, 16vw, 240px);
+    display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; width: max-content;
+    animation: marquee 70s linear infinite;
+  }
+  .carousel:hover .track, .carousel:focus-within .track { animation-play-state: paused; }
+  li { flex: none; width: var(--tile); aspect-ratio: 1; border: 6px solid var(--paper); background: var(--paper); }
+  li:nth-child(3n + 2) { border-color: var(--secondary); background: var(--secondary); }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  @keyframes marquee { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
+</style>

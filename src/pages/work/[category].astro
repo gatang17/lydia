@@ -1,0 +1,7 @@
+---
+import WorkIndex from '../../components/WorkIndex.astro';
+import { categories } from '../../lib/categories';
+export const getStaticPaths = () => categories.map((c) => ({ params: { category: c.slug } }));
+const { category } = Astro.params;
+---
+<WorkIndex category={category} />
