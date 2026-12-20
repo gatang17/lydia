@@ -13,7 +13,6 @@ const paths: Record<string, string> = {
   arrowLeft: '<path d="M20 12H4M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5"/>',
   arrowRight: '<path d="M4 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5"/>',
   close: '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3"/>',
-  spark: '<path d="M12 1v22M1 12h22M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-};
+ };
 ---
 <svg class={cls} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={paths[name]} />

@@ -1,25 +1,89 @@
 ---
-// Rounded "festón" divider: the next section's color rises in arches over the previous one.
-// `edge` draws an outline around the arches (used where red meets blue).
-interface Props { from: string; to: string; count?: number; flip?: boolean; edge?: string }
+// One continuous rounded path, with an optional border INSIDE the next color.
+interface Props {
+  from: string;
+  to: string;
+  count?: number;
+  flip?: boolean;
+  edge?: string;
+}
+
 const { from, to, count = 4, flip = false, edge } = Astro.props;
+const safeCount = Math.max(1, count);
+const lobes = 24;
+const width = lobes * 200;
+const clipId = 'scallops-' + crypto.randomUUID();
+
+// Horizontal tangents at both the crest and the valley give smooth joins.
+const top = 'M 0 82 ' + Array.from({ length: lobes }, (_, i) => {
+  const x = i * 200;
+  return `C ${x + 16} 82 ${x + 18} 8 ${x + 100} 8
+          S ${x + 184} 82 ${x + 200} 82`;
+}).join(' ');
+const shape = `${top} V 120 H 0 Z`;
 ---
-<div class:list={['scallops', { flip, 'has-edge': edge }]} style={`--from:${from};--to:${to};--n:${count};--edge-c:${edge ?? to}`} aria-hidden="true"><span></span></div>
+<div
+  class:list={['scallops', { flip }]}
+  style={`--from:${from};--to:${to};--n:${safeCount};--lobes:${lobes};--edge-c:${edge ?? to}`}
+  aria-hidden="true"
+>
+  <svg viewBox={`0 0 ${width} 120`} preserveAspectRatio="none" focusable="false">
+    <defs>
+      <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+        <path d={shape} />
+      </clipPath>
+    </defs>
+    <path d={shape} fill="var(--to)" />
+    {edge && (
+      <path
+        class="edge"
+        d={top}
+        fill="none"
+        stroke="var(--edge-c)"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        vector-effect="non-scaling-stroke"
+        clip-path={`url(#${clipId})`}
+      />
+    )}
+  </svg>
+</div>
 
 <style>
-  .scallops { background: var(--from); height: clamp(40px, 7vw, 110px); position: relative; margin-bottom: -1px; }
-  .scallops span {
-    /* Ellipse stops are measured along the horizontal radius, so the edge is a bit thinner on top */
-    --e: calc(var(--edge-w) * 1.8);
-    position: absolute; inset: 0;
-    background: radial-gradient(50% 100% at 50% 100%,
-        var(--to) calc(100% - var(--e)), var(--edge-c) calc(100% - var(--e)),
-        var(--edge-c) calc(100% - 1px), transparent 100%)
-      0 0 / calc(100% / var(--n)) 100% repeat-x;
+  .scallops {
+    --tile: clamp(135px, calc(100vw / var(--n)), 300px);
+    --edge-inset: 1rem;
+    position: relative;
+    height: clamp(100px, 8vw, 150px);
+    margin-bottom: -1px;
+    background: var(--from);
+    overflow: hidden;
   }
-  /* Offset by half an arch so neighbouring dividers don't line up */
-  .flip span { background-position: calc(50% / var(--n)) 0; }
+
+  .scallops svg {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(var(--tile) * var(--lobes));
+    max-width: none;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+
+  /* Clip away the outside half, leaving exactly 1rem inside the shape. */
+  .edge {
+    stroke-width: calc(2 * var(--edge-inset));
+  }
+
+  .flip svg {
+    margin-left: calc(var(--tile) / 2);
+  }
+
   @media (max-width: 700px) {
-    .scallops { --n: 2 !important; }
+    .scallops {
+      --tile: clamp(110px, 45vw, 190px);
+      height: 94px;
+    }
   }
 </style>

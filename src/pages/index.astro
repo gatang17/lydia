@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Scallops from '../components/Scallops.astro';
-import Carousel from '../components/Carousel.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { categories } from '../lib/categories';
 import home from '../data/home.json';
@@ -29,7 +28,7 @@ const heroFile = home.heroImage.split('/').pop();
         <p class="intro">{home.heroIntro}</p>
         <div class="actions">
           <a class="btn btn-yellow" href="#work">Explore my work <Icon name="arrowDown" /></a>
-          <a class="btn btn-ink" href="/contact/">Start a project <Icon name="arrowUpRight" /></a>
+          <a class="btn btn-ink" href={`mailto:${site.email}`}>Start a project <Icon name="arrowUpRight" /></a>
         </div>
         <p class="note"><span aria-hidden="true">↳</span> A little bit of me, in every stroke.</p>
       </div>
@@ -46,16 +45,14 @@ const heroFile = home.heroImage.split('/').pop();
             <figcaption><span>{home.heroImageTitle}</span><span>Illustration ↗</span></figcaption>
           </div>
         </a>
-        <Icon name="spark" class="spark" />
+
       </figure>
     </div>
-
-    <div class="hero-strip">
+    <Scallops from="var(--primary)" to="var(--secondary)" />
+   <!-- <div class="hero-strip">
       <Carousel images={home.carousel} />
-    </div>
+    </div>-->
   </section>
-
-  <Scallops from="var(--primary)" to="var(--secondary)" />
 
   <!-- WORK -->
   <section id="work" class="section bg-secondary work">
@@ -126,12 +123,18 @@ const heroFile = home.heroImage.split('/').pop();
   .tl { top: -5px; left: -5px; } .tc { top: -5px; left: calc(50% - 5px); } .tr { top: -5px; right: -5px; }
   .ml { top: calc(50% - 5px); left: -5px; } .mr { top: calc(50% - 5px); right: -5px; }
   .bl { bottom: -5px; left: -5px; } .bc { bottom: -5px; left: calc(50% - 5px); } .br { bottom: -5px; right: -5px; }
-  .frame { border: 12px solid var(--accent); background: var(--accent); outline: var(--edge); }
+  
+  .frame {
+  border: 12px solid var(--accent);
+  background: var(--accent);
+  outline: 1rem solid var(--secondary);
+  margin: 15px;
+
+}
   .frame img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .frame figcaption { display: flex; justify-content: space-between; color: var(--paper); font-size: .75rem; font-weight: 600; text-transform: uppercase; padding-top: 10px; letter-spacing: .04em; }
-  .artboard :global(.spark) { position: absolute; top: 20px; right: -28px; width: 64px; height: 64px; color: var(--secondary); animation: spin 14s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .hero-strip { margin-top: clamp(56px, 6vw, 96px); padding-bottom: clamp(24px, 3vw, 48px); }
+
+  .hero-strip { margin-top: clamp(56px, 6vw, 96px); }
 
   /* Work */
   .section-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px 40px; margin-bottom: 48px; }
@@ -162,7 +165,6 @@ const heroFile = home.heroImage.split('/').pop();
   @media (max-width: 900px) {
     .hero-grid, .about-grid { grid-template-columns: 1fr; }
     .artboard { justify-self: center; max-width: 420px; padding-inline: 10px; }
-    .artboard :global(.spark) { right: -4px; width: 48px; height: 48px; }
     .project-grid { grid-template-columns: repeat(2, 1fr); }
     .photo { max-width: 340px; }
   }

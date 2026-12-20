@@ -1,0 +1,199 @@
+---
+// A responsive cloud edge with a provisional, soft skull-ghost mascot.
+interface Props {
+  direction?: 'up' | 'down';
+  color?: string;
+  background?: string;
+  tone?: 'cream' | 'mint';
+  standalone?: boolean;
+  flower?: boolean; // Accepted for compatibility with the earlier CTA.
+}
+
+const {
+  direction = 'down',
+  color = 'var(--primary)',
+  background = 'var(--secondary)',
+  tone = 'cream',
+  standalone = false
+} = Astro.props;
+
+const skin = tone === 'mint' ? '#BEE3D2' : '#FFF0D0';
+const lightY = direction === 'down' ? 80 : 67;
+---
+<div
+  class:list={['critter-edge', direction, { standalone }]}
+  style={`--critter-color:${color};--critter-bg:${background}`}
+  aria-hidden="true"
+>
+  <div class="waves"></div>
+  <div class="head">
+    <svg
+      class="face"
+      data-critter-face
+      viewBox="0 0 180 150"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M90 15 C130 15 158 44 158 85 C158 116 132 135 90 135 C48 135 22 116 22 85 C22 44 50 15 90 15Z"
+        fill={skin}
+      />
+      <ellipse cx="65" cy="74" rx="15" ry="22" fill="#222222" />
+      <ellipse cx="115" cy="74" rx="15" ry="22" fill="#222222" />
+      <path d="M90 91 L84 102 Q90 107 96 102Z" fill="#222222" />
+      <ellipse
+        class="critter-mouth"
+        cx="90" cy="118" rx="7" ry="9"
+        fill="#222222"
+      />
+
+      <!-- Only these small highlights move; the eye sockets remain fixed. -->
+      <g data-glint data-eye-x="65" transform={`translate(62 ${lightY})`}>
+        <circle r="5" fill="#FFFFFF" opacity=".18" />
+        <circle r="2.7" fill="#FFFDF5" />
+      </g>
+      <g data-glint data-eye-x="115" transform={`translate(112 ${lightY})`}>
+        <circle r="5" fill="#FFFFFF" opacity=".18" />
+        <circle r="2.7" fill="#FFFDF5" />
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+  // Only animate on desktop devices and respect reduced-motion preferences.
+  const faces = Array.from(document.querySelectorAll<SVGSVGElement>('[data-critter-face]'));
+
+  if (faces.length && matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    let frame = 0;
+    window.addEventListener('pointermove', (event) => {
+      const { clientX, clientY } = event;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        faces.forEach((face) => {
+          const matrix = face.getScreenCTM();
+          if (!matrix) return;
+          const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+
+          face.querySelectorAll<SVGGElement>('[data-glint]').forEach((glint) => {
+            const cx = Number(glint.getAttribute('data-eye-x'));
+            const cy = 74;
+            const dx = point.x - cx;
+            const dy = point.y - cy;
+            const distance = Math.hypot(dx, dy);
+            const strength = Math.min(distance / 35, 1);
+            const x = distance ? dx / distance * 7 * strength : 0;
+            const y = distance ? dy / distance * 11 * strength : 0;
+            glint.setAttribute('transform', `translate(${cx + x} ${cy + y})`);
+          });
+        });
+      });
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  .critter-edge {
+    --lobe: clamp(165px, 23vw, 320px);
+    position: relative;
+    width: 100%;
+    height: clamp(104px, 12vw, 158px);
+    margin-bottom: -1px;
+    overflow: hidden;
+    background: var(--critter-bg);
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  .waves {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--critter-color), var(--critter-color))
+        center top / 100% 25% no-repeat,
+      radial-gradient(ellipse 51% 100% at 50% 0%,
+        var(--critter-color) 99%, transparent 100%)
+        center top / var(--lobe) 78% repeat-x;
+  }
+
+  .head {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(190px, 31vw, 420px);
+    background: var(--critter-color);
+    border-radius: 0 0 50% 50%;
+  }
+
+  .face {
+    position: absolute;
+    width: clamp(105px, 16vw, 155px);
+    height: auto;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+  }
+
+  .critter-mouth {
+    opacity: 0;
+    transform: scale(.25, .15);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 160ms ease, transform 240ms cubic-bezier(.2, .8, .3, 1.2);
+  }
+
+  /* React to the CTA button, not the hero or the rest of the footer. */
+  :global(.cta:has(.btn-yellow:hover)) .critter-mouth,
+  :global(.cta:has(.btn-yellow:focus-visible)) .critter-mouth {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .critter-edge::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--critter-color);
+  }
+  .up::after { inset: auto 0 0; }
+  .up .waves { transform: scaleY(-1); }
+  .up .head { border-radius: 50% 50% 0 0; }
+  .up .face { top: 54%; }
+
+  /* Render just the mascot when it sits above the artwork cloud. */
+  .critter-edge.standalone {
+    width: clamp(100px, 11vw, 168px);
+    height: auto;
+    aspect-ratio: 180 / 150;
+    margin: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .standalone .waves,
+  .standalone::after { display: none; }
+
+  .standalone .head {
+    inset: 0;
+    width: 100%;
+    background: transparent;
+    transform: none;
+  }
+
+  .standalone .face {
+    top: 50%;
+    width: 100%;
+  }
+
+  @media (max-width: 700px) {
+    .critter-edge {
+      --lobe: clamp(110px, 42vw, 210px);
+      height: clamp(90px, 23vw, 124px);
+    }
+    .head { width: clamp(165px, 57vw, 250px); }
+    .face { width: clamp(90px, 28vw, 118px); }
+  }
+</style>

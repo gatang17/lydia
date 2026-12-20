@@ -1,29 +1,113 @@
 ---
-// Auto-scrolling strip: every piece is the same size and shape, with a white border.
-interface Props { images: { image: string; alt?: string }[] }
+// Artwork and the scalloped transition are one continuous component.
+interface Props {
+  images: { image: string; alt?: string }[];
+}
+
 const { images } = Astro.props;
 const loop = [...images, ...images];
 ---
-<div class="carousel" aria-label="Selection of artwork">
+<div class="carousel" role="region" aria-label="Selection of artwork" tabindex="0">
   <ul class="track">
     {loop.map((item, i) => (
       <li aria-hidden={i >= images.length ? 'true' : undefined}>
-        <img src={item.image} alt={i >= images.length ? '' : (item.alt ?? '')} loading="lazy" decoding="async" width="240" height="240" />
+        <div class="artwork">
+          <img
+            src={item.image}
+            alt={i >= images.length ? '' : (item.alt ?? '')}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </li>
     ))}
   </ul>
 </div>
 
 <style>
-  .carousel { overflow: hidden; width: 100%; padding-block: 8px; }
-  .track {
-    --tile: clamp(140px, 16vw, 240px);
-    display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; width: max-content;
-    animation: marquee 70s linear infinite;
+  .carousel {
+    --crown: clamp(54px, 6.5vw, 112px);
+    width: 100%;
+    overflow: hidden;
+    background: var(--primary);
+    border-bottom: 2px solid var(--secondary);
+    margin-bottom: -1px;
   }
-  .carousel:hover .track, .carousel:focus-within .track { animation-play-state: paused; }
-  li { flex: none; width: var(--tile); aspect-ratio: 1; border: 6px solid var(--paper); background: var(--paper); }
-  li:nth-child(3n + 2) { border-color: var(--secondary); background: var(--secondary); }
-  img { width: 100%; height: 100%; object-fit: cover; }
-  @keyframes marquee { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
+
+  .track {
+    --tile: clamp(280px, 28vw, 500px);
+    display: flex;
+    gap: 0;
+    list-style: none;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    animation: marquee 120s linear infinite;
+  }
+
+  /* The rounded upper edge and image belong to the same tile. */
+  li {
+    flex: 0 0 var(--tile);
+    width: var(--tile);
+    aspect-ratio: 1 / 1.02;
+    box-sizing: border-box;
+    min-width: 0;
+    padding:
+      calc(var(--crown) + 12px)
+      clamp(16px, 2vw, 34px)
+      clamp(22px, 3vw, 42px);
+    border-radius: 50% 50% 0 0 / var(--crown) var(--crown) 0 0;
+    background: var(--secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .artwork {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  /* Alternate the interior mount without breaking the yellow silhouette. */
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .carousel:hover .track,
+  .carousel:focus-within .track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+
+  @media (max-width: 760px), (prefers-reduced-motion: reduce) {
+    .carousel {
+      --crown: 54px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+    }
+
+    .track {
+      --tile: clamp(240px, 72vw, 420px);
+      animation: none;
+    }
+
+    li { scroll-snap-align: start; }
+    li[aria-hidden="true"] { display: none; }
+  }
 </style>

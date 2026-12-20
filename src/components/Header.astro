@@ -12,14 +12,14 @@ const nav = [
   { href: '/work/', label: 'Work', icon: 'pen', active: workActive, flyout: true },
   { href: '/services/', label: 'Services', icon: 'artboard', active: is('/services') },
   { href: '/about/', label: 'About', icon: 'shapes', active: is('/about') },
-  { href: '/contact/', label: 'Contact', icon: 'mail', active: is('/contact') },
+  { href: `mailto:${site.email}`, label: 'Contact', icon: 'mail', active: false  },
 ];
 const [first, ...rest] = site.name.split(' ');
 ---
 <header class="site-header">
   <div class="container bar">
     <a class="logo" href="/" aria-label={`${site.name}, home`}>
-      {first}<span class="dot">.</span>{rest.join(' ')}
+      <img src="/uploads/logo.webp" alt="Lydia Castro" />
     </a>
 
     <!-- Desktop: Illustrator-style tool panel -->
@@ -98,6 +98,13 @@ const [first, ...rest] = site.name.split(' ');
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; }
   .logo { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; text-decoration: none; text-transform: uppercase; padding-top: 4px; }
   .logo .dot { margin-inline: 2px; }
+
+  .logo img {
+  width: clamp(100px, 15vw, 150px);
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
 
   /* Tool panel */
   .toolbar { display: flex; align-items: stretch; border: 1px solid rgb(255 255 255 / .6); }

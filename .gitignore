@@ -4,3 +4,8 @@ dist/
 .vercel/
 .env
 .DS_Store
+
+._*
+
+._*
+.DS_Store

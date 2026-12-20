@@ -17,7 +17,7 @@ const paragraphs = about.body.split(/\n\s*\n/);
         {paragraphs.map((p) => <p>{p}</p>)}
         <h3 class="tools-title">Tools</h3>
         <ul class="tools">{about.tools.map((t) => <li>{t}</li>)}</ul>
-        <a class="btn btn-ink" href="/contact/">Let's work together <Icon name="arrowUpRight" /></a>
+        <a class="btn btn-ink" href={`mailto:${site.email}`}>Let's work together <Icon name="arrowUpRight" /></a>
       </div>
     </div>
   </section>
