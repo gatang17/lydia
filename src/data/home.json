@@ -1,0 +1,27 @@
+{
+  "heroLines": ["Imagination", "takes"],
+  "heroHighlight": "shape.",
+  "heroIntro": "I illustrate stories, play with color and give personality to ideas. Bold colors, playful shapes and designs full of character.",
+  "heroImage": "/uploads/claw-machine.jpg",
+  "heroImageTitle": "Claw Machine",
+  "heroImageLink": "/project/claw-machine/",
+  "workTitle": "Explore my work.",
+  "workIntro": "Illustration, identity, patterns and other forms of storytelling.",
+  "carousel": [
+    { "image": "/uploads/tiki-bar.jpg" },
+    { "image": "/uploads/pattern-sunny.jpg" },
+    { "image": "/uploads/paul-rand-poster.jpg" },
+    { "image": "/uploads/ghost-stories.jpg" },
+    { "image": "/uploads/happy-tapper-bottles.jpg" },
+    { "image": "/uploads/pattern-cmyk.jpg" },
+    { "image": "/uploads/cave-fire.jpg" },
+    { "image": "/uploads/krampusnacht-art.jpg" },
+    { "image": "/uploads/pattern-orange-blue.jpg" },
+    { "image": "/uploads/tea-time.jpg" },
+    { "image": "/uploads/the-planets.jpg" },
+    { "image": "/uploads/its-raining.jpg" }
+  ],
+  "ctaKicker": "Got a good idea?",
+  "ctaTitle": "Let's make something fun together.",
+  "ctaButton": "Let's talk"
+}

@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { categories } from '../lib/categories';
+import site from '../data/site.json';
+// With a form service endpoint (e.g. Formspree) the form posts there; without one it opens the visitor's email app.
+const action = site.formEndpoint || `mailto:${site.email}`;
+const enctype = site.formEndpoint ? undefined : 'text/plain';
+---
+<Layout title="Contact" cta={false}>
+  <PageHero title="Contact" kicker="Got a good idea?" next="var(--accent)" />
+  <section class="section bg-accent">
+    <div class="container grid">
+      <div>
+        <h2>Let's make something fun<span class="dot">.</span></h2>
+        <p class="lead">Have a project in mind? Tell me a little about it.</p>
+        <p>Or write to me directly at<br /><a class="mail" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+      <form method="post" action={action} enctype={enctype}>
+        <div class="row">
+          <label>Name<input name="name" autocomplete="name" required placeholder="Your name" /></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required placeholder="Your email" /></label>
+        </div>
+        <label>Project type
+          <select name="project_type">
+            <option value="">Choose a category</option>
+            {categories.map((c) => <option>{c.label}</option>)}
+            <option>Something else</option>
+          </select>
+        </label>
+        <label>Tell me about your project<textarea name="message" rows="6" required placeholder="Your idea, goal or timeline"></textarea></label>
+        <button class="btn btn-yellow" type="submit">Send inquiry <Icon name="arrowUpRight" /></button>
+      </form>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  h2 { color: var(--secondary); }
+  h2 .dot { color: var(--paper); }
+  .lead { font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); margin: 24px 0; }
+  .mail { font-weight: 600; font-size: 1.15rem; }
+  form { display: grid; gap: 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  label { display: grid; gap: 8px; font-weight: 500; font-size: .95rem; }
+  input, select, textarea {
+    font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper);
+    border: 2px solid var(--paper); border-radius: 0; padding: 12px 14px; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--secondary); outline-offset: 0; }
+  button { justify-self: start; border: 0; }
+  @media (max-width: 900px) { .grid, .row { grid-template-columns: 1fr; } }
+</style>

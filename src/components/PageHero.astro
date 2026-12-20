@@ -1,0 +1,22 @@
+---
+// Top band for inner pages, closing with scallops into the page's main color.
+import Scallops from './Scallops.astro';
+interface Props { title: string; kicker?: string; intro?: string; next?: string }
+const { title, kicker, intro, next = 'var(--secondary)' } = Astro.props;
+---
+<section class="page-hero bg-primary">
+  <div class="container">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h1>{title}<span class="dot">.</span></h1>
+    {intro && <p class="intro">{intro}</p>}
+    <slot />
+  </div>
+</section>
+<Scallops from="var(--primary)" to={next} />
+
+<style>
+  .page-hero { padding-block: clamp(56px, 7vw, 100px) clamp(32px, 4vw, 60px); }
+  .kicker { text-transform: uppercase; font-weight: 600; letter-spacing: .06em; font-size: .875rem; margin-bottom: 16px; }
+  .intro { max-width: 52ch; margin-top: 24px; }
+  h1 .dot { margin-left: .05em; }
+</style>

@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHero from './PageHero.astro';
+import ProjectCard from './ProjectCard.astro';
+import { categories } from '../lib/categories';
+interface Props { category?: string }
+const { category } = Astro.props;
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const list = category ? all.filter((p) => p.data.category === category) : all;
+const current = categories.find((c) => c.slug === category);
+const filters = [{ slug: '', label: 'All', count: all.length }, ...categories.map((c) => ({ slug: c.slug, label: c.label, count: all.filter((p) => p.data.category === c.slug).length }))];
+---
+<Layout title={current?.label ?? 'Work'} description={current?.blurb}>
+  <PageHero title={current?.label ?? 'Work'} kicker={current ? 'Work' : 'Portfolio'} intro={current?.blurb ?? 'Illustration, branding, patterns and graphic design. Each project, a different story.'}>
+    <nav class="filters" aria-label="Filter by category">
+      {filters.map((f) => (
+        <a href={f.slug ? `/work/${f.slug}/` : '/work/'} aria-current={(category ?? '') === f.slug ? 'page' : undefined}>
+          {f.label} <span>{String(f.count).padStart(2, '0')}</span>
+        </a>
+      ))}
+    </nav>
+  </PageHero>
+  <section class="section bg-secondary">
+    <div class="container grid">
+      {list.map((p, i) => <ProjectCard slug={p.id} {...p.data} index={i + 1} />)}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+  .filters a { display: inline-flex; gap: 10px; align-items: center; padding: 8px 14px; border: 2px solid var(--paper); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .filters a span { font-size: .7rem; opacity: .8; }
+  .filters a:hover { background: rgb(255 255 255 / .14); }
+  .filters a[aria-current] { background: var(--secondary); border-color: var(--secondary); color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px var(--gap); }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>

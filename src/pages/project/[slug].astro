@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { categoryLabel } from '../../lib/categories';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((p, i) => ({
+    params: { slug: p.id },
+    props: { project: p, prev: all[i - 1] ?? all[all.length - 1], next: all[i + 1] ?? all[0] },
+  }));
+}
+const { project, prev, next } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const images = d.gallery.length ? d.gallery : [{ image: d.cover, caption: undefined }];
+---
+<Layout title={d.title} description={d.summary} image={d.cover}>
+  <PageHero title={d.title} kicker={`${categoryLabel(d.category)}${d.year ? ` · ${d.year}` : ''}`}>
+    <a class="back" href={`/work/${d.category}/`}><Icon name="arrowLeft" /> All {categoryLabel(d.category)}</a>
+  </PageHero>
+
+  <section class="section bg-secondary">
+    <div class="container layout">
+      <div class="text"><Content /></div>
+      <div class="gallery">
+        {images.map((g, i) => (
+          <figure>
+            <img src={g.image} alt={g.caption ?? `${d.title}, image ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+            {g.caption && <figcaption>{g.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <nav class="container pager" aria-label="More projects">
+      <a href={`/project/${prev.id}/`}><Icon name="arrowLeft" /><span><small>Previous</small>{prev.data.title}</span></a>
+      <a href={`/project/${next.id}/`} class="next"><span><small>Next</small>{next.data.title}</span><Icon name="arrowRight" /></a>
+    </nav>
+  </section>
+</Layout>
+
+<style>
+  .back { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; text-decoration: none; font-weight: 600; }
+  .back :global(svg) { width: 16px; height: 16px; }
+  .layout { display: grid; grid-template-columns: minmax(220px, 1fr) 2.4fr; gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .text { position: sticky; top: 110px; font-size: clamp(1.05rem, 1rem + .3vw, 1.3rem); }
+  .gallery { display: grid; gap: var(--gap); }
+  figure { margin: 0; border: 8px solid var(--paper); background: var(--paper); }
+  figure img { width: 100%; }
+  figcaption { font-size: .85rem; padding-top: 8px; }
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: var(--section-space); border-top: 2px solid var(--ink); padding-top: 24px; }
+  .pager a { display: flex; align-items: center; gap: 14px; text-decoration: none; font-family: var(--font-display); text-transform: uppercase; font-size: clamp(1.1rem, 1rem + .8vw, 1.75rem); line-height: 1; }
+  .pager small { display: block; font-family: var(--font-body); text-transform: none; font-size: .8rem; margin-bottom: 6px; }
+  .pager .next { text-align: right; }
+  .pager :global(svg) { width: 24px; height: 24px; flex: none; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .text { position: static; } }
+</style>

@@ -1,0 +1,148 @@
+---
+import Icon from './Icon.astro';
+import { categories } from '../lib/categories';
+import site from '../data/site.json';
+
+const path = Astro.url.pathname;
+const is = (prefix: string) => (prefix === '/' ? path === '/' : path.startsWith(prefix));
+const workActive = is('/work') || is('/project');
+
+const nav = [
+  { href: '/', label: 'Home', icon: 'select', active: is('/') },
+  { href: '/work/', label: 'Work', icon: 'pen', active: workActive, flyout: true },
+  { href: '/services/', label: 'Services', icon: 'artboard', active: is('/services') },
+  { href: '/about/', label: 'About', icon: 'shapes', active: is('/about') },
+  { href: '/contact/', label: 'Contact', icon: 'mail', active: is('/contact') },
+];
+const [first, ...rest] = site.name.split(' ');
+---
+<header class="site-header">
+  <div class="container bar">
+    <a class="logo" href="/" aria-label={`${site.name}, home`}>
+      {first}<span class="dot">.</span>{rest.join(' ')}
+    </a>
+
+    <!-- Desktop: Illustrator-style tool panel -->
+    <nav class="toolbar" aria-label="Main">
+      <span class="grip" aria-hidden="true"></span>
+      <ul>
+        {nav.map((item) => (
+          <li class:list={[{ 'has-flyout': item.flyout }]}>
+            <a href={item.href} class:list={['tool', { active: item.active }]} aria-current={item.active ? 'page' : undefined}>
+              <span class="tool-icon"><Icon name={item.icon} />{item.flyout && <i class="flyout-mark" aria-hidden="true"></i>}</span>
+              {item.label}
+            </a>
+            {item.flyout && (
+              <ul class="flyout" aria-label="Work categories">
+                {categories.map((c) => (
+                  <li>
+                    <a href={`/work/${c.slug}/`} aria-current={is(`/work/${c.slug}`) ? 'page' : undefined}>
+                      <span class="swatch" style={`background:${c.color}`}></span>{c.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <!-- Mobile -->
+    <button class="menu-btn btn btn-yellow" type="button" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <div class="container mm-top">
+      <a class="logo" href="/">{first}<span class="dot">.</span>{rest.join(' ')}</a>
+      <button class="close-btn" type="button" aria-label="Close menu"><Icon name="close" /></button>
+    </div>
+    <nav class="container" aria-label="Mobile">
+      <ul class="mm-list">
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
+            {item.flyout && (
+              <ul class="mm-sub">
+                {categories.map((c) => (
+                  <li><a href={`/work/${c.slug}/`}><span class="swatch" style={`background:${c.color}`}></span>{c.label}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p class="mm-foot">{site.role}</p>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const close = document.querySelector<HTMLButtonElement>('.close-btn');
+  const setOpen = (open: boolean) => {
+    if (!btn || !menu) return;
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    (open ? close : btn)?.focus();
+  };
+  btn?.addEventListener('click', () => setOpen(true));
+  close?.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) setOpen(false); });
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: var(--primary); color: var(--paper); border-bottom: 1px solid rgb(255 255 255 / .25); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; }
+  .logo { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; text-decoration: none; text-transform: uppercase; padding-top: 4px; }
+  .logo .dot { margin-inline: 2px; }
+
+  /* Tool panel */
+  .toolbar { display: flex; align-items: stretch; border: 1px solid rgb(255 255 255 / .6); }
+  .grip { width: 10px; background: repeating-linear-gradient(to bottom, rgb(255 255 255 / .6) 0 2px, transparent 2px 5px); background-size: 4px 100%; background-repeat: no-repeat; background-position: center; border-right: 1px solid rgb(255 255 255 / .6); }
+  .toolbar > ul { display: flex; margin: 0; padding: 0; list-style: none; }
+  .toolbar > ul > li { position: relative; }
+  .tool {
+    display: flex; align-items: center; gap: 10px; height: 100%;
+    padding: 10px 16px; font-weight: 500; font-size: var(--fs-nav); text-decoration: none;
+    transition: background-color .15s, color .15s;
+  }
+  .tool:hover { background: rgb(255 255 255 / .14); }
+  .tool.active { background: var(--secondary); color: var(--ink); }
+  .tool-icon { position: relative; display: inline-flex; }
+  .tool-icon :global(svg) { width: 20px; height: 20px; }
+  .flyout-mark { position: absolute; right: -5px; bottom: -3px; width: 0; height: 0; border-left: 6px solid transparent; border-bottom: 6px solid currentColor; }
+
+  .flyout {
+    position: absolute; top: 100%; left: -1px; min-width: 240px; margin: 0; padding: 8px 0; list-style: none;
+    background: var(--primary); border: 1px solid var(--paper);
+    opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility .15s;
+  }
+  .has-flyout:hover .flyout, .has-flyout:focus-within .flyout { opacity: 1; visibility: visible; transform: none; }
+  .flyout a { display: flex; align-items: center; gap: 12px; padding: 10px 18px; text-decoration: none; font-weight: 500; }
+  .flyout a:hover, .flyout a[aria-current] { background: var(--secondary); color: var(--ink); }
+  .swatch { width: 16px; height: 16px; border: 2px solid var(--paper); flex: none; }
+
+  .menu-btn { display: none; }
+
+  /* Mobile menu */
+  .mobile-menu { position: fixed; inset: 0; background: var(--secondary); color: var(--ink); overflow-y: auto; z-index: 60; }
+  .mobile-menu[hidden] { display: none; }
+  .mm-top { display: flex; justify-content: space-between; align-items: center; min-height: 76px; }
+  .close-btn { width: 44px; height: 44px; display: grid; place-items: center; background: var(--ink); color: var(--paper); border: 0; cursor: pointer; }
+  .close-btn :global(svg) { width: 18px; height: 18px; }
+  .mm-list { list-style: none; margin: 16px 0 0; padding: 0; }
+  .mm-list > li { border-top: 2px solid var(--ink); }
+  .mm-list > li > a { display: block; font-family: var(--font-display); font-size: 2.6rem; text-transform: uppercase; text-decoration: none; padding: 14px 0 8px; }
+  .mm-sub { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+  .mm-sub a { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; font-size: 1.125rem; }
+  .mm-sub .swatch { border-color: var(--ink); }
+  .mm-foot { margin-top: 32px; font-weight: 600; text-transform: uppercase; font-size: .875rem; }
+
+  @media (max-width: 1080px) {
+    .toolbar { display: none; }
+    .menu-btn { display: inline-flex; padding: 10px 18px; }
+  }
+</style>
