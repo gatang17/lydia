@@ -15,9 +15,9 @@ const { bg = 'var(--secondary)' } = Astro.props;
       <!-- flower -->
       <g transform="translate(92 18) rotate(-18)">
         {[0, 72, 144, 216, 288].map((a) => (
-          <ellipse cx="0" cy="-22" rx="15" ry="22" fill="var(--accent)" transform={`rotate(${a})`} />
+          <ellipse cx="0" cy="-22" rx="15" ry="22" fill="var(--accent)" stroke="var(--secondary)" stroke-width="4" transform={`rotate(${a})`} />
         ))}
-        <circle r="13" fill="var(--secondary)" />
+        <circle r="15" fill="var(--secondary)" />
       </g>
       <!-- eyes -->
       <g class="eye"><ellipse cx="150" cy="105" rx="36" ry="46" fill="var(--paper)" /><circle class="pupil" cx="150" cy="110" r="15" fill="var(--ink)" /></g>
@@ -25,7 +25,7 @@ const { bg = 'var(--secondary)' } = Astro.props;
       <!-- cheeks + mouth -->
       <ellipse cx="104" cy="160" rx="16" ry="8" fill="var(--brand)" opacity=".7" />
       <ellipse cx="296" cy="160" rx="16" ry="8" fill="var(--brand)" opacity=".7" />
-      <path d="M176 165 h48 a24 24 0 0 1 -48 0z" fill="var(--accent)" />
+      <path d="M176 165 h48 a24 24 0 0 1 -48 0z" fill="var(--accent)" stroke="var(--secondary)" stroke-width="4" stroke-linejoin="round" />
     </svg>
 
     <div class="cta-copy">
@@ -74,7 +74,7 @@ const { bg = 'var(--secondary)' } = Astro.props;
   .right { left: calc(50% + var(--s) / 2 + var(--s) * .05); }
   .critter { width: 80%; margin: 0 auto clamp(20px, 3vw, 40px); overflow: visible; }
   .kicker { display: inline-flex; align-items: center; gap: 10px; text-transform: uppercase; font-weight: 500; font-size: .9rem; letter-spacing: .06em; }
-  .bullet { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .bullet { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--secondary); }
   h2 { color: var(--secondary); margin-bottom: 32px; }
   .mail { display: inline-block; margin-top: 20px; font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; }
   @media (max-width: 700px) {

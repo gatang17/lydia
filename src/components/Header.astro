@@ -37,7 +37,7 @@ const [first, ...rest] = site.name.split(' ');
                 {categories.map((c) => (
                   <li>
                     <a href={`/work/${c.slug}/`} aria-current={is(`/work/${c.slug}`) ? 'page' : undefined}>
-                      <span class="swatch" style={`background:${c.color}`}></span>{c.label}
+                      <span class:list={['swatch', { red: c.slug === 'branding' }]} style={`background:${c.color}`}></span>{c.label}
                     </a>
                   </li>
                 ))}
@@ -124,6 +124,7 @@ const [first, ...rest] = site.name.split(' ');
   .flyout a { display: flex; align-items: center; gap: 12px; padding: 10px 18px; text-decoration: none; font-weight: 500; }
   .flyout a:hover, .flyout a[aria-current] { background: var(--secondary); color: var(--ink); }
   .swatch { width: 16px; height: 16px; border: 2px solid var(--paper); flex: none; }
+  .flyout .swatch.red { border-color: var(--secondary); }
 
   .menu-btn { display: none; }
 

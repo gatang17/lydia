@@ -1,19 +1,24 @@
 ---
 // Rounded "festón" divider: the next section's color rises in arches over the previous one.
-interface Props { from: string; to: string; count?: number; flip?: boolean }
-const { from, to, count = 4, flip = false } = Astro.props;
+// `edge` draws an outline around the arches (used where red meets blue).
+interface Props { from: string; to: string; count?: number; flip?: boolean; edge?: string }
+const { from, to, count = 4, flip = false, edge } = Astro.props;
 ---
-<div class:list={['scallops', { flip }]} style={`--from:${from};--to:${to};--n:${count}`} aria-hidden="true"><span></span></div>
+<div class:list={['scallops', { flip, 'has-edge': edge }]} style={`--from:${from};--to:${to};--n:${count};--edge-c:${edge ?? to}`} aria-hidden="true"><span></span></div>
 
 <style>
   .scallops { background: var(--from); height: clamp(40px, 7vw, 110px); position: relative; margin-bottom: -1px; }
   .scallops span {
-    position: absolute; inset: 0; background: var(--to);
-    -webkit-mask: radial-gradient(50% 100% at 50% 100%, #000 calc(100% - 1px), transparent 100%) 0 0 / calc(100% / var(--n)) 100% repeat-x;
-            mask: radial-gradient(50% 100% at 50% 100%, #000 calc(100% - 1px), transparent 100%) 0 0 / calc(100% / var(--n)) 100% repeat-x;
+    /* Ellipse stops are measured along the horizontal radius, so the edge is a bit thinner on top */
+    --e: calc(var(--edge-w) * 1.8);
+    position: absolute; inset: 0;
+    background: radial-gradient(50% 100% at 50% 100%,
+        var(--to) calc(100% - var(--e)), var(--edge-c) calc(100% - var(--e)),
+        var(--edge-c) calc(100% - 1px), transparent 100%)
+      0 0 / calc(100% / var(--n)) 100% repeat-x;
   }
   /* Offset by half an arch so neighbouring dividers don't line up */
-  .flip span { -webkit-mask-position: calc(50% / var(--n)) 0; mask-position: calc(50% / var(--n)) 0; }
+  .flip span { background-position: calc(50% / var(--n)) 0; }
   @media (max-width: 700px) {
     .scallops { --n: 2 !important; }
   }
