@@ -29,6 +29,9 @@
   --section-space: 100px;
   --gap: 24px;
   --radius: 0;
+  /* Red next to blue always gets a yellow edge */
+  --edge-w: 5px;
+  --edge: var(--edge-w) solid var(--secondary);
 }
 
 @media (min-width: 900px) {
@@ -82,6 +85,7 @@ p { margin: 0 0 1em; }
 .bg-brand { background: var(--brand); color: var(--ink); }
 .bg-secondary { background: var(--secondary); color: var(--ink); }
 .bg-accent { background: var(--accent); color: var(--paper); }
+.edge-bottom { border-bottom: var(--edge); }
 
 .dot { color: var(--secondary); }
 .bg-secondary .dot, .bg-brand .dot { color: var(--accent); }

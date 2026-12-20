@@ -9,8 +9,8 @@ const action = site.formEndpoint || `mailto:${site.email}`;
 const enctype = site.formEndpoint ? undefined : 'text/plain';
 ---
 <Layout title="Contact" cta={false}>
-  <PageHero title="Contact" kicker="Got a good idea?" next="var(--accent)" />
-  <section class="section bg-accent">
+  <PageHero title="Contact" kicker="Got a good idea?" next="var(--accent)" edge="var(--secondary)" />
+  <section class="section bg-accent edge-bottom">
     <div class="container grid">
       <div>
         <h2>Let's make something fun<span class="dot">.</span></h2>
