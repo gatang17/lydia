@@ -1,4 +1,6 @@
 ---
+import MenuCritter from './MenuCritter.astro';
+import { getFineArt } from '../lib/fine-art';
 import Icon from './Icon.astro';
 import { categories } from '../lib/categories';
 import site from '../data/site.json';
@@ -7,9 +9,11 @@ const path = Astro.url.pathname;
 const is = (prefix: string) => (prefix === '/' ? path === '/' : path.startsWith(prefix));
 const workActive = is('/work') || is('/project');
 
+const { cover: fineArtCover } = await getFineArt();
 const nav = [
   { href: '/', label: 'Home', icon: 'select', active: is('/') },
   { href: '/work/', label: 'Work', icon: 'pen', active: workActive, flyout: true },
+  ...(fineArtCover ? [{ href: '/fine-art/', label: 'Fine Art', icon: 'shapes', active: is('/fine-art'), flyout: false }] : []),
   { href: '/services/', label: 'Services', icon: 'artboard', active: is('/services') },
   { href: '/about/', label: 'About', icon: 'shapes', active: is('/about') },
   { href: `mailto:${site.email}`, label: 'Contact', icon: 'mail', active: false  },
@@ -19,7 +23,7 @@ const [first, ...rest] = site.name.split(' ');
 <header class="site-header">
   <div class="container bar">
     <a class="logo" href="/" aria-label={`${site.name}, home`}>
-      <img src="/uploads/logo.webp" alt="Lydia Castro" />
+      {first}<span class="dot">.</span>{rest.join(' ')}
     </a>
 
     <!-- Desktop: Illustrator-style tool panel -->
@@ -37,7 +41,7 @@ const [first, ...rest] = site.name.split(' ');
                 {categories.map((c) => (
                   <li>
                     <a href={`/work/${c.slug}/`} aria-current={is(`/work/${c.slug}`) ? 'page' : undefined}>
-                      <span class:list={['swatch', { red: c.slug === 'branding' }]} style={`background:${c.color}`}></span>{c.label}
+                      <span class:list={['swatch', { red: c.color === 'var(--accent)' }]} style={`background:${c.color}`}></span>{c.label}
                     </a>
                   </li>
                 ))}
@@ -63,11 +67,14 @@ const [first, ...rest] = site.name.split(' ');
           <li>
             <a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
             {item.flyout && (
-              <ul class="mm-sub">
-                {categories.map((c) => (
-                  <li><a href={`/work/${c.slug}/`}><span class="swatch" style={`background:${c.color}`}></span>{c.label}</a></li>
-                ))}
-              </ul>
+              <div class="mm-work-detail">
+                <ul class="mm-sub">
+                  {categories.map((c) => (
+                    <li><a href={`/work/${c.slug}/`}><span class="swatch" style={`background:${c.color}`}></span>{c.label}</a></li>
+                  ))}
+                </ul>
+                <MenuCritter />
+              </div>
             )}
           </li>
         ))}
@@ -78,6 +85,7 @@ const [first, ...rest] = site.name.split(' ');
 </header>
 
 <script>
+  import { swallowMenu } from '../lib/menu-swallow';
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
   const menu = document.getElementById('mobile-menu');
   const close = document.querySelector<HTMLButtonElement>('.close-btn');
@@ -88,25 +96,29 @@ const [first, ...rest] = site.name.split(' ');
     document.body.style.overflow = open ? 'hidden' : '';
     (open ? close : btn)?.focus();
   };
-  btn?.addEventListener('click', () => setOpen(true));
-  close?.addEventListener('click', () => setOpen(false));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) setOpen(false); });
+  let closingMenu = false;
+  const closeMenu = async () => {
+    if (!menu || menu.hidden || closingMenu) return;
+    closingMenu = true;
+    try {
+      await swallowMenu(menu, () => setOpen(false));
+    } finally {
+      closingMenu = false;
+    }
+  };
+  btn?.addEventListener('click', () => { if (!closingMenu) setOpen(true); });
+  close?.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) void closeMenu(); });
 </script>
 
 <style>
+  .mm-work-detail { position: relative; }
   .site-header { position: sticky; top: 0; z-index: 50; background: var(--primary); color: var(--paper); border-bottom: 1px solid rgb(255 255 255 / .25); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; }
   .logo { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; text-decoration: none; text-transform: uppercase; padding-top: 4px; }
   .logo .dot { margin-inline: 2px; }
 
-  .logo img {
-  width: clamp(100px, 15vw, 150px);
-  height: auto;
-  filter: brightness(0) invert(1);
-}
-
-
-  /* Tool panel */
+   /* Tool panel */
   .toolbar { display: flex; align-items: stretch; border: 1px solid rgb(255 255 255 / .6); }
   .grip { width: 10px; background: repeating-linear-gradient(to bottom, rgb(255 255 255 / .6) 0 2px, transparent 2px 5px); background-size: 4px 100%; background-repeat: no-repeat; background-position: center; border-right: 1px solid rgb(255 255 255 / .6); }
   .toolbar > ul { display: flex; margin: 0; padding: 0; list-style: none; }

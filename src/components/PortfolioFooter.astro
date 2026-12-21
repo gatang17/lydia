@@ -1,0 +1,86 @@
+---
+import Scallops from './Scallops.astro';
+import CritterCta from './CritterCta.astro';
+import Footer from './Footer.astro';
+
+interface Props { cta?: string | false }
+const { cta = 'var(--secondary)' } = Astro.props;
+
+// Los colores vienen de global.css. Edita las combinaciones de abajo.
+const azul = 'var(--primary)';
+const turquesa = 'var(--brand)';
+const amarillo = 'var(--secondary)';
+const rojo = 'var(--accent)';
+const blanco = 'var(--paper)';
+const tinta = 'var(--ink)';
+
+// "desde" coincide con el fondo de la última sección de la página.
+// "fondo" une la calaverita y el pie. "borde" sigue el contorno de las nubes.
+const verde = 'var(--green)';
+const colores = {
+  home:     { desde: turquesa, fondo: rojo,     borde: amarillo, titulo: blanco,   texto: blanco, nombre: amarillo },
+  about:    { desde: turquesa, fondo: azul,     borde: amarillo, titulo: amarillo, texto: blanco, nombre: turquesa },
+  services: { desde: amarillo, fondo: turquesa, borde: azul,     titulo: tinta,    texto: tinta,  nombre: tinta },
+  work:     { desde: amarillo, fondo: azul,     borde: turquesa, titulo: amarillo, texto: blanco, nombre: blanco },
+  fineArt:  { desde: turquesa, fondo: verde,    borde: amarillo, titulo: amarillo, texto: blanco, nombre: amarillo },
+};
+
+const section = Astro.url.pathname.split('/').filter(Boolean)[0];
+const page = !section ? 'home'
+  : section === 'about' ? 'about'
+  : section === 'services' ? 'services'
+  : section === 'fine-art' ? 'fineArt'
+  : section === 'work' || section === 'project' ? 'work'
+  : 'other';
+const theme = page === 'other'
+  ? { ...colores.work, desde: cta || amarillo }
+  : colores[page];
+---
+{cta === false ? <Footer /> : (
+  <div
+    data-footer-page={page}
+    class="palette"
+    style={`--footer-bg:${theme.fondo};--footer-title:${theme.titulo};--footer-text:${theme.texto};--footer-name:${theme.nombre};`}
+  >
+    <Scallops from={theme.desde} to={theme.fondo} edge={theme.borde} flip />
+    <div class:list={["paint", { dark: theme.fondo === tinta || theme.fondo === verde }]}>
+      <CritterCta bg="var(--footer-bg)" />
+      <Footer />
+    </div>
+  </div>
+)}
+
+<style>
+  /* Critter recibe el mismo color en sus dos capas. Solo Scallops dibuja las curvas. */
+  .paint {
+    --primary: var(--footer-bg);
+    background: var(--footer-bg);
+    color: var(--footer-text);
+  }
+  .paint :global(.cta),
+  .paint :global(.site-footer) {
+    color: var(--footer-text);
+    background: var(--footer-bg);
+  }
+  .paint :global(.cta h2) { color: var(--footer-title); }
+  .paint :global(.site-footer .monument) {
+    color: var(--footer-name);
+    font-size: clamp(2rem, 8vw, 7.5rem);
+    margin: 32px 0 16px;
+  }
+  .paint :global(.site-footer .top) {
+    border-top-color: color-mix(in srgb, var(--footer-text) 35%, transparent);
+  }
+  .paint :global(.site-footer a:hover),
+  .paint :global(.cta .mail:hover) {
+    color: var(--footer-text);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+  }
+  .paint :global(a:focus-visible) { outline-color: var(--footer-text); }
+  .paint :global(.cta .btn-ink:focus-visible) {
+    background: var(--secondary);
+    color: var(--ink);
+  }
+  .paint.dark :global(.cta .btn-ink) { border-color: var(--secondary); }
+</style>

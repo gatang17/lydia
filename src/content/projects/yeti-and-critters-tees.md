@@ -1,6 +1,6 @@
 ---
 title: "Yeti & Critters Tees"
-category: graphic-design
+category: apparel-design
 year: 2026
 summary: "Two t-shirt designs."
 cover: /uploads/yeti-tee.jpg

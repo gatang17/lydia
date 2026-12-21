@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import FineArtViewer from '../components/FineArtViewer.astro';
+import copy from '../data/fine-art.json';
+import { getFineArt } from '../lib/fine-art';
+const { works, cover } = await getFineArt();
+if (!cover) return Astro.redirect('/#work');
+const categories = copy.showFilters
+  ? [...new Set(works.map(w => w.category).filter((v): v is string => !!v))]
+  : [];
+---
+<Layout title={copy.title} description={copy.intro} image={cover.image} cta="var(--brand)">
+  <PageHero title={copy.title} next="var(--brand)" />
+  <FineArtViewer works={works} categories={categories} />
+</Layout>

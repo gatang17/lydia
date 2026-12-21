@@ -6,7 +6,7 @@ summary: "A tiny reaper and its friends in a pink forest."
 cover: /uploads/grim.jpg
 gallery:
   - image: /uploads/grim.jpg
-featured: false
+featured: true
 order: 5
 ---
 

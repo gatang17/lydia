@@ -17,6 +17,37 @@ media_folder: public/uploads
 public_folder: /uploads
 
 collections:
+  - name: fine_art
+    label: Fine Art
+    label_singular: Artwork
+    folder: src/content/fine-art
+    create: true
+    identifier_field: alt
+    slug: "{{slug}}"
+    summary: "{{alt}}"
+    sortable_fields: [order, title, year]
+    fields:
+      - { name: image, label: Artwork, widget: image }
+      - { name: alt, label: Image description for screen readers, widget: string }
+      - { name: title, label: Title, widget: string, required: false }
+      - { name: year, label: Year, widget: string, required: false }
+      - { name: description, label: Short text, widget: text, required: false }
+      - { name: category, label: Category (optional), widget: string, required: false, hint: "Leave blank for now. Filters are off by default." }
+      - { name: featured, label: Use as home cover, widget: boolean, default: false }
+      - { name: order, label: Order, widget: number, value_type: int, default: 100 }
+      - { name: draft, label: Hide from public site, widget: boolean, default: false }
+  - name: fine_art_settings
+    label: Fine Art settings
+    files:
+      - name: fine_art_home
+        label: Home & gallery
+        file: src/data/fine-art.json
+        fields:
+          - { name: title, label: Heading, widget: string }
+          - { name: intro, label: Home introduction, widget: text, required: false }
+          - { name: link, label: Link text, widget: string }
+          - { name: showFilters, label: Show category filters when available, widget: boolean, default: false }
+
   - name: projects
     label: Projects
     label_singular: Project

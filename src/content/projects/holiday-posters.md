@@ -7,7 +7,7 @@ cover: /uploads/ugly-sweater-poster.jpg
 gallery:
   - image: /uploads/ugly-sweater-poster.jpg
   - image: /uploads/christmas-party-poster.jpg
-featured: false
+featured: true
 order: 26
 ---
 

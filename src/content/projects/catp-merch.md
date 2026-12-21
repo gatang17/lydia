@@ -1,6 +1,6 @@
 ---
 title: "CATP T-shirts"
-category: graphic-design
+category: apparel-design
 year: 2026
 summary: "A series of t-shirt designs."
 cover: /uploads/catp-cat-art.jpg

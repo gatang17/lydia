@@ -8,7 +8,7 @@ gallery:
   - image: /uploads/halloween-party-poster.jpg
   - image: /uploads/halloween-photoshoot-poster.jpg
   - image: /uploads/halloween-tee.jpg
-featured: false
+featured: true
 order: 25
 ---
 

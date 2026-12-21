@@ -1,0 +1,157 @@
+---
+import Icon from './Icon.astro';
+import type { Artwork } from '../lib/fine-art';
+interface Props { works: Artwork[]; categories: string[] }
+const { works, categories } = Astro.props;
+---
+<section class="bg-brand pieces" aria-label="Fine art gallery" data-art-viewer>
+  <div class="container">
+    {categories.length > 0 && (
+      <div class="filters" role="group" aria-label="Filter works">
+        {['', ...categories].map(cat => (
+          <button type="button" data-filter={cat} aria-pressed={!cat}>{cat || 'All'}</button>
+        ))}
+      </div>
+    )}
+    <div class="grid">
+      {works.map((piece, i) => (
+        <a href={piece.image} class="piece" data-piece data-category={piece.category || ''}
+           aria-label={`Enlarge: ${piece.title || piece.alt}`}
+           data-title={piece.title || ''} data-year={piece.year || ''} data-info={piece.description || ''}>
+          <img src={piece.image} alt={piece.alt} loading={i < 3 ? 'eager' : 'lazy'} decoding="async"/>
+          {piece.title && <h2>{piece.title}</h2>}
+        </a>
+      ))}
+    </div>
+  </div>
+  <dialog aria-label="Artwork viewer">
+    <button type="button" class="exit" aria-label="Close artwork" autofocus><Icon name="close" /></button>
+    <button type="button" class="prev" aria-label="Previous artwork"><Icon name="arrowLeft" /></button>
+    <figure>
+      <img class="original" alt="" />
+      <figcaption aria-live="polite">
+        <h2></h2>
+        <p class="year"></p>
+        <p class="description"></p>
+      </figcaption>
+    </figure>
+    <button type="button" class="next" aria-label="Next artwork"><Icon name="arrowRight" /></button>
+  </dialog>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-art-viewer]').forEach(root => {
+    const items = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-piece]'));
+    const filters = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const modal = root.querySelector('dialog')!;
+    const photo = modal.querySelector('img')!;
+    const caption = modal.querySelector('figcaption')!;
+    const prev = modal.querySelector<HTMLButtonElement>('.prev')!;
+    const next = modal.querySelector<HTMLButtonElement>('.next')!;
+    const close = modal.querySelector<HTMLButtonElement>('.exit')!;
+    let active = 0;
+    let shown = items;
+    let opener: HTMLAnchorElement | null = null;
+    const previousOverflow = () => document.documentElement.style.overflow;
+    let overflow = '';
+    filters.forEach(btn => btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      filters.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      items.forEach(a => { a.hidden = !!filter && a.dataset.category !== filter; });
+      shown = items.filter(a => !a.hidden);
+    }));
+    function show(i: number) {
+      active = (i + shown.length) % shown.length;
+      const item = shown[active];
+      const { title, year, info } = item.dataset;
+      const set = (selector: string, value = '') => {
+        const field = caption.querySelector<HTMLElement>(selector)!;
+        field.textContent = value;
+        field.hidden = !value;
+      };
+      set('h2', title);
+      set('.year', year);
+      set('.description', info);
+      caption.hidden = !(title || year || info);
+      caption.scrollTop = 0;
+      photo.alt = item.querySelector('img')!.alt;
+      photo.src = item.href;
+      prev.hidden = next.hidden = shown.length < 2;
+      if (!modal.open) {
+        overflow = previousOverflow();
+        modal.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      }
+    }
+    items.forEach(item => item.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !modal.showModal) return;
+      e.preventDefault();
+      opener = item;
+      show(shown.indexOf(item));
+    }));
+    prev.addEventListener('click', () => show(active - 1));
+    next.addEventListener('click', () => show(active + 1));
+    close.addEventListener('click', () => modal.close());
+    modal.addEventListener('close', () => {
+      document.documentElement.style.overflow = overflow;
+      opener?.focus({preventScroll:true});
+    });
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+    modal.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') show(active - 1);
+      if (e.key === 'ArrowRight') show(active + 1);
+    });
+    let touch: Touch | undefined;
+    photo.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? e.touches[0] : undefined; }, {passive:true});
+    photo.addEventListener('touchend', e => {
+      if (!touch || e.touches.length) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX;
+      const dy = e.changedTouches[0].clientY - touch.clientY;
+      if (Math.abs(dx) > Math.max(48, Math.abs(dy)*1.5)) show(active + (dx < 0 ? 1 : -1));
+      touch = undefined;
+    }, {passive:true});
+  });
+</script>
+<style>
+  [hidden] { display:none !important; }
+  .pieces { padding-block: clamp(36px,5vw,88px) var(--section-space); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 52px var(--gap); align-items:start; }
+  .piece { display:block; cursor:zoom-in; text-decoration:none; width:100%; max-width:670px; margin:auto; margin-top:0; }
+  .piece img { width:100%; transition:transform .2s; }
+  .piece:hover img { transform:translateY(-5px); }
+  .piece h2 { margin-top:18px; font-size:var(--fs-h3); overflow-wrap:anywhere; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:38px; }
+  button { font:inherit; color:var(--ink); border:0; cursor:pointer; background:transparent; }
+  .filters button { padding:8px 18px; border:2px solid; }
+  .filters [aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  dialog { --rail:clamp(54px,5vw,92px); --gutter:clamp(24px,4vw,64px);
+    width:100%; max-width:none; height:100%; height:100dvh; max-height:none; border:none; margin:0;
+    padding:12px var(--rail); background:#fffbef; color:var(--ink); }
+  dialog[open] { display:grid; place-items:center; }
+  dialog::backdrop { background:#fffbef; }
+  dialog button { position:absolute; display:grid; place-items:center; width:44px; height:44px; z-index:1; }
+  dialog button:hover { background:var(--secondary); }
+  dialog button :global(svg) { width:24px; height:24px; }
+  .exit { top:10px; right:6px; }
+  .prev { left:6px; top:calc(50% - 22px); }
+  .next { right:6px; top:calc(50% - 22px); }
+  figure { margin:0; display:flex; align-items:flex-end; justify-content:center; gap:var(--gutter); width:100%; min-width:0; }
+  .original { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 24px); }
+  figure:has(figcaption:not([hidden])) .original { max-width:calc(100% - var(--gutter) - min(25%,245px)); }
+  figcaption { flex:1 1 0; min-width:min(25%,245px); max-width:32ch; max-height:calc(100dvh - 48px);
+    overflow:auto; overflow-wrap:anywhere; text-align:left; }
+  figcaption h2 { font-size:clamp(1.8rem,3.4vw,3.6rem); }
+  figcaption p { margin:0; }
+  figcaption > :not([hidden]) ~ :not([hidden]) { margin-top:12px; }
+  .year { font-weight:500; font-size:1rem; }
+  .description { white-space:pre-line; }
+  @media(max-width:760px) {
+    dialog { padding:56px 12px 64px; }
+    figure { flex-direction:column; align-items:center; gap:16px; }
+    .original { max-height:calc(100dvh - 120px); }
+    figure:has(figcaption:not([hidden])) .original { max-width:100%; max-height:calc(74dvh - 132px); }
+    figcaption { flex:none; width:100%; max-width:42ch; max-height:25dvh; }
+    .prev, .next { top:auto; bottom:10px; }
+    .prev { left:calc(50% - 62px); }
+    .next { right:calc(50% - 62px); }
+  }
+</style>

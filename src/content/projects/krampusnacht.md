@@ -1,6 +1,6 @@
 ---
 title: "Krampusnacht"
-category: graphic-design
+category: apparel-design
 year: 2026
 summary: "T-shirt illustration for a holiday event."
 cover: /uploads/krampusnacht-art.jpg

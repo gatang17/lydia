@@ -6,7 +6,7 @@ summary: "Cyan, magenta, yellow and black, playing together."
 cover: /uploads/pattern-cmyk.jpg
 gallery:
   - image: /uploads/pattern-cmyk.jpg
-featured: false
+featured: true
 order: 14
 ---
 

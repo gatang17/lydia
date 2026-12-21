@@ -1,0 +1,48 @@
+---
+import Critter from './Critter.astro';
+---
+<!-- La calaverita original se asoma desde el borde derecho del menú. -->
+<div class="menu-critter" aria-hidden="true">
+  <div class="peek">
+    <Critter standalone tone="original" />
+  </div>
+</div>
+
+<style>
+  .menu-critter {
+  --peek-width: clamp(76px, calc(100vw - 230px), 150px);
+
+  position: fixed;
+  bottom: 5%;
+  right: 1px;
+  width: var(--peek-width);
+  aspect-ratio: 1 / 2.15;
+
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+  .peek {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 140%;
+    transform-origin: 68% 55%;
+    transform: translate(0, -50%) rotate(-32deg);
+    animation: menu-peek 2.8s .18s both;
+  }
+  .peek :global(.critter-edge.standalone) { width: 100%; }
+
+  @keyframes menu-peek {
+    0%   { transform: translate(110%, -50%) rotate(-48deg); }
+    24%  { transform: translate(-5%, -50%) rotate(-26deg); }
+    40%  { transform: translate(0, -50%) rotate(-32deg); }
+    54%  { transform: translate(0, -50%) rotate(-22deg); }
+    70%, 100% { transform: translate(0, -50%) rotate(-32deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .peek { animation: none; }
+  }
+</style>

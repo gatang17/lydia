@@ -1,4 +1,5 @@
 ---
+import FineArtFeature from '../components/FineArtFeature.astro';
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
@@ -13,7 +14,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const featured = projects.filter((p) => p.data.featured).slice(0, 6);
 const coverFor = (slug: string) => projects.find((p) => p.data.category === slug)?.data.cover;
 const countFor = (slug: string) => projects.filter((p) => p.data.category === slug).length;
-const heroFile = home.heroImage.split('/').pop();
 ---
 <Layout cta="var(--brand)">
   <!-- HERO -->
@@ -35,8 +35,7 @@ const heroFile = home.heroImage.split('/').pop();
 
       <!-- Illustrator artboard detail -->
       <figure class="artboard">
-        <div class="doc-tab" aria-hidden="true"><span>{heroFile} @ 100% (RGB/Preview)</span><i>×</i></div>
-        <a class="selection pen-cursor" href={home.heroImageLink}>
+          <a class="selection pen-cursor" href={home.heroImageLink}>
           <span class="handle tl"></span><span class="handle tc"></span><span class="handle tr"></span>
           <span class="handle ml"></span><span class="handle mr"></span>
           <span class="handle bl"></span><span class="handle bc"></span><span class="handle br"></span>
@@ -76,9 +75,15 @@ const heroFile = home.heroImage.split('/').pop();
           </a>
         ))}
       </div>
+    </div>
 
+    <FineArtFeature next="var(--paper)" />
+  </section>
+
+  <section id="selected-projects" class="section selected-projects" aria-labelledby="selected-title">
+    <div class="container">
       <div class="section-head selected">
-        <h2 class="h3">Selected projects<span class="dot">.</span></h2>
+        <h2 id="selected-title" class="h3">Selected projects<span class="dot">.</span></h2>
         <a class="text-link" href="/work/">See all work <Icon name="arrowUpRight" /></a>
       </div>
       <div class="project-grid">
@@ -87,7 +92,7 @@ const heroFile = home.heroImage.split('/').pop();
     </div>
   </section>
 
-  <Scallops from="var(--secondary)" to="var(--brand)" count={3} flip />
+  <Scallops from="var(--paper)" to="var(--brand)" count={3} flip />
 
   <!-- ABOUT TEASER -->
   <section class="section bg-brand about">
@@ -115,9 +120,6 @@ const heroFile = home.heroImage.split('/').pop();
   .note span { color: var(--secondary); font-weight: 700; margin-right: 6px; }
 
   .artboard { position: relative; margin: 0; justify-self: end; width: 100%; max-width: 520px; }
-  .doc-tab { display: inline-flex; gap: 14px; align-items: center; background: var(--paper); color: var(--ink); font-size: .75rem; padding: 6px 12px; margin-bottom: 18px; max-width: 100%; }
-  .doc-tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .doc-tab i { font-style: normal; opacity: .6; }
   .selection { position: relative; display: block; padding: 12px; outline: 1px solid var(--paper); text-decoration: none; }
   .handle { position: absolute; width: 10px; height: 10px; background: var(--paper); border: 1px solid var(--primary); z-index: 2; }
   .tl { top: -5px; left: -5px; } .tc { top: -5px; left: calc(50% - 5px); } .tr { top: -5px; right: -5px; }
@@ -134,13 +136,19 @@ const heroFile = home.heroImage.split('/').pop();
   .frame img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .frame figcaption { display: flex; justify-content: space-between; color: var(--paper); font-size: .75rem; font-weight: 600; text-transform: uppercase; padding-top: 10px; letter-spacing: .04em; }
 
-  .hero-strip { margin-top: clamp(56px, 6vw, 96px); }
 
   /* Work */
   .section-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px 40px; margin-bottom: 48px; }
   .section-head p { max-width: 34ch; margin: 0; }
   .h3 { font-size: var(--fs-h3); }
-  .selected { margin-top: var(--section-space); margin-bottom: 32px; }
+  #work { padding-bottom: 0; }
+  .selected-projects {
+    background: var(--paper);
+    color: var(--ink);
+    padding-top: clamp(32px, 4vw, 64px);
+  }
+  .selected-projects .dot { color: var(--accent); }
+  .selected { margin-bottom: 32px; }
   .cat-grid, .project-grid { display: grid; gap: var(--gap); }
   .cat-grid { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
   .project-grid { grid-template-columns: repeat(3, 1fr); row-gap: 48px; }

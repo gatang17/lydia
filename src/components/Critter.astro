@@ -1,10 +1,10 @@
 ---
-// A responsive cloud edge with a provisional, soft skull-ghost mascot.
+// Lydia Castro · Original skull, eyes, nose and highlights, exported from Affinity.
 interface Props {
   direction?: 'up' | 'down';
   color?: string;
   background?: string;
-  tone?: 'cream' | 'mint';
+  tone?: 'original' | 'cream' | 'mint';
   standalone?: boolean;
   flower?: boolean; // Accepted for compatibility with the earlier CTA.
 }
@@ -13,12 +13,11 @@ const {
   direction = 'down',
   color = 'var(--primary)',
   background = 'var(--secondary)',
-  tone = 'cream',
+  tone = 'original',
   standalone = false
 } = Astro.props;
 
-const skin = tone === 'mint' ? '#BEE3D2' : '#FFF0D0';
-const lightY = direction === 'down' ? 80 : 67;
+const skin = tone === 'mint' ? '#BEE3D2' : tone === 'cream' ? '#FFF0D0' : '#E7E8E9';
 ---
 <div
   class:list={['critter-edge', direction, { standalone }]}
@@ -27,68 +26,60 @@ const lightY = direction === 'down' ? 80 : 67;
 >
   <div class="waves"></div>
   <div class="head">
-    <svg
-      class="face"
-      data-critter-face
-      viewBox="0 0 180 150"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M90 15 C130 15 158 44 158 85 C158 116 132 135 90 135 C48 135 22 116 22 85 C22 44 50 15 90 15Z"
-        fill={skin}
-      />
-      <ellipse cx="65" cy="74" rx="15" ry="22" fill="#222222" />
-      <ellipse cx="115" cy="74" rx="15" ry="22" fill="#222222" />
-      <path d="M90 91 L84 102 Q90 107 96 102Z" fill="#222222" />
-      <ellipse
-        class="critter-mouth"
-        cx="90" cy="118" rx="7" ry="9"
-        fill="#222222"
-      />
-
-      <!-- Only these small highlights move; the eye sockets remain fixed. -->
-      <g data-glint data-eye-x="65" transform={`translate(62 ${lightY})`}>
-        <circle r="5" fill="#FFFFFF" opacity=".18" />
-        <circle r="2.7" fill="#FFFDF5" />
+    <svg class="face" data-critter-face aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="1170 867 940 760" fill="#000">
+      <path data-part="skull" transform="translate(-36.035888 -8.464599)" fill={skin} d="M1428.906,1499.499C1385.123,1499.5 1347.092,1499.5 1318.317,1499.5C1281.053,1499.5 1248.275,1474.871 1237.904,1439.08C1227.891,1404.039 1222.538,1367.219 1222.538,1329.24C1222.538,1095.409 1425.455,905.569 1675.392,905.569C1925.329,905.569 2128.247,1095.409 2128.247,1329.24C2128.247,1378.897 2119.095,1426.57 2102.286,1470.863C2095.77,1488.069 2079.29,1499.45 2060.892,1499.45C2026.35,1499.464 1963.964,1499.475 1888.702,1499.482C1889.572,1566.974 1873.28,1671.336 1747.707,1569.202C1667.381,1615.034 1652.873,1611.087 1579.19,1555.372C1446.572,1666.337 1415.198,1568.148 1428.906,1499.499Z"/>
+      <path data-part="left-eye" transform="translate(-64 -2629.51)" d="M1488.961,3988.804C1481.959,3989.896 1475.288,3989.263 1469.182,3986.702C1435.477,3972.564 1431.643,3904.99 1460.626,3835.896C1488.637,3769.117 1537.115,3725.202 1570.761,3735.097C1571.928,3735.44 1573.077,3735.848 1574.206,3736.322C1607.91,3750.459 1611.744,3818.033 1582.762,3887.127C1559.031,3943.703 1520.608,3983.869 1488.961,3988.804Z"/>
+      <path data-part="right-eye" transform="translate(3335.39 -2629.51) scale(-1 1)" d="M1488.961,3988.804C1481.959,3989.896 1475.288,3989.263 1469.182,3986.702C1435.477,3972.564 1431.643,3904.99 1460.626,3835.896C1488.637,3769.117 1537.115,3725.202 1570.761,3735.097C1571.928,3735.44 1573.077,3735.848 1574.206,3736.322C1607.91,3750.459 1611.744,3818.033 1582.762,3887.127C1559.031,3943.703 1520.608,3983.869 1488.961,3988.804Z"/>
+      <path data-part="nose" transform="translate(260.9 187) scale(.819006)" d="M1676.613,1365.832L1630.451,1490.545L1678.847,1459.646L1729.849,1489.8L1676.613,1365.832Z"/>
+      <g data-glint data-eye-x="1457.7" data-eye-y="1232" transform="translate(1457.7 1232)">
+        <circle r="61.246" transform="scale(.60)" fill="#e7e8e9"/>
       </g>
-      <g data-glint data-eye-x="115" transform={`translate(112 ${lightY})`}>
-        <circle r="5" fill="#FFFFFF" opacity=".18" />
-        <circle r="2.7" fill="#FFFDF5" />
+      <g data-glint data-eye-x="1813.7" data-eye-y="1232" transform="translate(1813.7 1232)">
+        <circle r="61.246" transform="scale(.60)" fill="#e7e8e9"/>
       </g>
+      <ellipse class="critter-mouth" cx="1636" cy="1487" rx="34" ry="48"/>
     </svg>
   </div>
 </div>
 
 <script>
-  // Only animate on desktop devices and respect reduced-motion preferences.
-  const faces = Array.from(document.querySelectorAll<SVGSVGElement>('[data-critter-face]'));
+  // Use the SVG coordinate system so the highlights stay inside the fixed eyes at any size.
+  const faces = document.querySelectorAll<SVGSVGElement>('[data-critter-face]');
+  const motion = matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let pending = 0;
 
-  if (faces.length && matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-    let frame = 0;
-    window.addEventListener('pointermove', (event) => {
-      const { clientX, clientY } = event;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        faces.forEach((face) => {
-          const matrix = face.getScreenCTM();
-          if (!matrix) return;
-          const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
-
-          face.querySelectorAll<SVGGElement>('[data-glint]').forEach((glint) => {
-            const cx = Number(glint.getAttribute('data-eye-x'));
-            const cy = 74;
-            const dx = point.x - cx;
-            const dy = point.y - cy;
-            const distance = Math.hypot(dx, dy);
-            const strength = Math.min(distance / 35, 1);
-            const x = distance ? dx / distance * 7 * strength : 0;
-            const y = distance ? dy / distance * 11 * strength : 0;
-            glint.setAttribute('transform', `translate(${cx + x} ${cy + y})`);
-          });
-        });
+  function look(event?: PointerEvent) {
+    faces.forEach(face => {
+      const matrix = face.getScreenCTM();
+      if (!matrix || !matrix.a || !matrix.d) return;
+      const point = event
+        ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
+        : null;
+      face.querySelectorAll<SVGGElement>('[data-glint]').forEach(glint => {
+        const x = Number(glint.dataset.eyeX);
+        const y = Number(glint.dataset.eyeY);
+        const dx = point ? point.x - x : 0;
+        const dy = point ? point.y - y : 0;
+        const distance = Math.max(330, Math.hypot(dx, dy));
+        glint.setAttribute('transform', `translate(${x + 23 * dx / distance} ${y + 35 * dy / distance})`);
       });
+    });
+  }
+
+  function reset() {
+    cancelAnimationFrame(pending);
+    look();
+  }
+
+  if (faces.length) {
+    window.addEventListener('pointermove', event => {
+      if (!motion.matches || event.pointerType === 'touch') return;
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => look(event));
     }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    motion.addEventListener('change', reset);
   }
 </script>
 
@@ -128,7 +119,8 @@ const lightY = direction === 'down' ? 80 : 67;
 
   .face {
     position: absolute;
-    width: clamp(105px, 16vw, 155px);
+    width: clamp(105px, 14vw, 155px);
+    max-width: min(100%, 13vw + 14px);
     height: auto;
     left: 50%;
     top: 48%;
@@ -144,14 +136,16 @@ const lightY = direction === 'down' ? 80 : 67;
     transition: opacity 160ms ease, transform 240ms cubic-bezier(.2, .8, .3, 1.2);
   }
 
-  /* React to the CTA button, not the hero or the rest of the footer. */
+  /* The mouth opens for the contact button only. */
   :global(.cta:has(.btn:hover)) .critter-mouth,
-:global(.cta:has(.btn:focus-visible)) .critter-mouth {
-  opacity: 1;
-  transform: scale(1);
-}
+  :global(.cta:has(.btn:focus-visible)) .critter-mouth {
+    opacity: 1;
+    transform: scale(1);
+  }
 
-
+  @media (prefers-reduced-motion: reduce) {
+    .critter-mouth { transition: none; }
+  }
 
   .critter-edge::after {
     content: '';
@@ -169,7 +163,7 @@ const lightY = direction === 'down' ? 80 : 67;
   .critter-edge.standalone {
     width: clamp(100px, 11vw, 168px);
     height: auto;
-    aspect-ratio: 180 / 150;
+    aspect-ratio: 940 / 760;
     margin: 0;
     overflow: visible;
     background: transparent;
@@ -188,6 +182,7 @@ const lightY = direction === 'down' ? 80 : 67;
   .standalone .face {
     top: 50%;
     width: 100%;
+    max-width: none;
   }
 
   @media (max-width: 700px) {
@@ -196,6 +191,6 @@ const lightY = direction === 'down' ? 80 : 67;
       height: clamp(90px, 23vw, 124px);
     }
     .head { width: clamp(165px, 57vw, 250px); }
-    .face { width: clamp(90px, 28vw, 118px); }
+    .face { width: clamp(90px, 24vw, 118px); max-width:100%; }
   }
 </style>

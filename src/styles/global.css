@@ -5,12 +5,13 @@
 
 /* ---------- 1. Global styles (tokens) ---------- */
 :root {
+  --green: #18563F;
   --primary: #1682b5;
   --brand: #71c1bf;
   --secondary: #fbc52d;
   --accent: #d83c36;
-  --ink: #222222;
-  --paper: #ffffff;
+  --ink: #232222;
+  --paper: #f7efe2;
 
   --font-display: 'Luckiest Guy', 'Arial Rounded MT Bold', system-ui, sans-serif;
   --font-body: 'Outfit', system-ui, sans-serif;
@@ -125,3 +126,22 @@ p { margin: 0 0 1em; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Verde bosque · señales de navegación en la obra de Lydia */
+#main .cat .arrow,
+#main .card .arrow {
+  background: var(--green);
+  color: var(--paper);
+}
+#main .filters a[aria-current="page"],
+#main .filters button[aria-pressed="true"] {
+  background: var(--green);
+  color: var(--paper);
+  border-color: var(--paper);
+}
+#main .bg-secondary .text-link,
+#main .selected-projects .text-link {
+  color: var(--green);
+}
+#main .tools li { border-color: var(--green); }
+#main .selected-projects :focus-visible { outline-color: var(--green); }

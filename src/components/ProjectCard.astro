@@ -1,11 +1,32 @@
 ---
 import Icon from './Icon.astro';
 import { categoryLabel } from '../lib/categories';
-interface Props { slug: string; title: string; category: string; year?: number; cover: string; index?: number }
-const { slug, title, category, year, cover, index } = Astro.props;
+interface Props {
+  slug: string;
+  title: string;
+  category: string;
+  year?: number;
+  summary?: string;
+  cover: string;
+  gallery?: { image: string; caption?: string }[];
+  index?: number;
+}
+const { slug, title, category, year, cover, index, summary, gallery = [] } = Astro.props;
+const images = new Map<string, string>();
+for (const item of gallery) {
+  if (item.image && (!images.has(item.image) || item.caption?.trim())) {
+    images.set(item.image, item.caption?.trim() ?? '');
+  }
+}
+// Show the full cover first, retaining any caption it already has.
+const sources = [...new Set([cover, ...images.keys()])].filter(Boolean);
+const slides = sources.map(image => ({
+  image, title: title.trim(), year: year?.toString() ?? '',
+  description: images.get(image) || summary?.trim() || ''
+}));
 ---
 <article class="card">
-  <a href={`/project/${slug}/`} class="pen-cursor">
+  <a href={`/project/${slug}/`} class="pen-cursor" data-lc-slides={JSON.stringify(slides)} aria-haspopup="dialog">
     <div class="frame">
       {index !== undefined && <span class="num">{String(index).padStart(2, '0')}</span>}
       <img src={cover} alt="" loading="lazy" decoding="async" width="600" height="750" />
@@ -20,6 +41,120 @@ const { slug, title, category, year, cover, index } = Astro.props;
   </a>
 </article>
 
+{/* Both Work and Selected Projects start at index 1. Use one dialog per grid. */}
+{index === 1 && (
+  <dialog class="lc-viewer" aria-label="Artwork viewer">
+    <button type="button" class="exit" aria-label="Close artwork" autofocus><Icon name="close" /></button>
+    <button type="button" class="prev" aria-label="Previous image"><Icon name="arrowLeft" /></button>
+    <figure>
+      <img class="original" alt="" />
+      <figcaption>
+        <h2></h2>
+        <p class="year"></p>
+        <p class="description"></p>
+      </figcaption>
+    </figure>
+    <button type="button" class="next" aria-label="Next image"><Icon name="arrowRight" /></button>
+    <span class="sr-only" role="status" aria-live="polite"></span>
+  </dialog>
+)}
+
+<script>
+  type Slide = { image: string; title: string; year: string; description: string };
+  document.querySelectorAll<HTMLDialogElement>('dialog.lc-viewer').forEach(modal => {
+    const grid = modal.parentElement;
+    if (!grid || typeof modal.showModal !== 'function') return;
+    const photo = modal.querySelector<HTMLImageElement>('.original')!;
+    const caption = modal.querySelector('figcaption')!;
+    const status = modal.querySelector<HTMLElement>('[role=status]')!;
+    const back = modal.querySelector<HTMLButtonElement>('.prev')!;
+    const next = modal.querySelector<HTMLButtonElement>('.next')!;
+    const close = modal.querySelector<HTMLButtonElement>('.exit')!;
+    const cards = Array.from(grid.querySelectorAll<HTMLAnchorElement>('[data-lc-slides]'));
+    let slides: Slide[] = [];
+    let active = 0;
+    let opener: HTMLAnchorElement | null = null;
+    let oldOverflow = '';
+    photo.addEventListener('load', () => {
+      // Scale up to the available height, still respecting the width beside the caption.
+      photo.style.setProperty('--ratio', String(photo.naturalWidth / photo.naturalHeight));
+    });
+    function show(n: number) {
+      if (!slides.length) return;
+      active = (n + slides.length) % slides.length;
+      const { image, title, year, description } = slides[active];
+      photo.alt = title || description || 'Artwork';
+      photo.src = image;
+      const field = (selector: string, value: string) => {
+        const el = caption.querySelector<HTMLElement>(selector)!;
+        el.hidden = !value;
+        el.textContent = value;
+      };
+      field('h2', title);
+      field('.year', year);
+      field('.description', description);
+      caption.hidden = !(title || year || description);
+      caption.scrollTop = 0;
+      next.hidden = back.hidden = slides.length < 2;
+      status.textContent = `${photo.alt}, image ${active + 1} of ${slides.length}`;
+      if (!modal.open) {
+        oldOverflow = document.documentElement.style.overflow;
+        modal.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      }
+    }
+    function openAt(e: MouseEvent, link: HTMLAnchorElement, list: Slide[], start: number) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !list[start]) return;
+      e.preventDefault();
+      opener = link;
+      slides = list;
+      show(start);
+    }
+    cards.forEach(card => card.addEventListener('click', e => {
+      const list: Slide[] = [];
+      let start = -1;
+      for (const link of cards) {
+        if (!link.getClientRects().length) continue;
+        if (link === card) start = list.length;
+        list.push(...JSON.parse(link.dataset.lcSlides!));
+      }
+      openAt(e, card, list, start);
+    }));
+    // The home hero is a single artwork, separate from Selected Projects.
+    const hero = document.querySelector<HTMLAnchorElement>('.hero .artboard a.selection[href^="/project/"]');
+    if (hero && document.querySelector('dialog.lc-viewer') === modal) {
+      hero.addEventListener('click', e => {
+        const image = hero.querySelector('img');
+        if (!image) return;
+        const title = hero.querySelector('figcaption span')?.textContent?.trim() || image.alt;
+        openAt(e, hero, [{ image: image.currentSrc || image.src, title, year:'', description:'' }], 0);
+      });
+    }
+    back.addEventListener('click', () => show(active - 1));
+    next.addEventListener('click', () => show(active + 1));
+    close.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', e => { if (e.target === modal || e.target === photo.parentElement) modal.close(); });
+    modal.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') show(active - 1);
+      if (e.key === 'ArrowRight') show(active + 1);
+    });
+    modal.addEventListener('close', () => {
+      document.documentElement.style.overflow = oldOverflow;
+      opener?.focus({preventScroll:true});
+      photo.removeAttribute('src');
+    });
+    let touch: Touch | undefined;
+    photo.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? e.touches[0] : undefined; }, {passive:true});
+    photo.addEventListener('touchcancel', () => { touch = undefined; });
+    photo.addEventListener('touchend', e => {
+      if (!touch || e.touches.length) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX;
+      const dy = e.changedTouches[0].clientY - touch.clientY;
+      if (Math.abs(dx) > Math.max(48, Math.abs(dy)*1.5)) show(active + (dx < 0 ? 1 : -1));
+      touch = undefined;
+    }, {passive:true});
+  });
+</script>
 <style>
   .card a { display: block; text-decoration: none; }
   .frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper); border: 6px solid var(--paper); }
@@ -32,4 +167,42 @@ const { slug, title, category, year, cover, index } = Astro.props;
   .arrow { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); transition: transform .15s; }
   .arrow :global(svg) { width: 14px; height: 14px; }
   .card a:hover .arrow { transform: rotate(45deg); }
+
+  .lc-viewer:not([open]), .lc-viewer [hidden] { display:none !important; }
+  .lc-viewer { --rail:clamp(54px,5vw,92px); --gutter:clamp(24px,4vw,64px);
+    width:100%; max-width:none; height:100%; height:100dvh; max-height:none; border:none; margin:0;
+    padding:12px var(--rail); background:#fffbef; color:var(--ink); }
+  .lc-viewer[open] { display:grid; place-items:center; }
+  .lc-viewer::backdrop { background:#fffbef; }
+  .lc-viewer button { position:absolute; display:grid; place-items:center; width:44px; height:44px; z-index:1;
+    color:var(--ink); border:0; cursor:pointer; background:transparent; }
+  .lc-viewer button:hover { background:var(--secondary); }
+  .lc-viewer button :global(svg) { width:24px; height:24px; }
+  .exit { top:10px; right:6px; }
+  .prev { left:6px; top:calc(50% - 22px); }
+  .next { right:6px; top:calc(50% - 22px); }
+  figure { margin:0; display:flex; align-items:flex-end; justify-content:center; gap:var(--gutter); width:100%; min-width:0; }
+  .original {
+    --available:calc(100dvh - 24px);
+    display:block; width:calc(var(--available) * var(--ratio, 1)); height:auto;
+    max-width:100%; max-height:var(--available); object-fit:contain;
+  }
+  figure:has(figcaption:not([hidden])) .original { max-width:calc(100% - var(--gutter) - min(25%,245px)); }
+  figcaption { flex:1 1 0; min-width:min(25%,245px); max-width:32ch; max-height:calc(100dvh - 48px);
+    overflow:auto; overflow-wrap:anywhere; text-align:left; }
+  figcaption h2 { font-size:clamp(1.8rem,3.4vw,3.6rem); }
+  figcaption p { margin:0; }
+  figcaption > :not([hidden]) ~ :not([hidden]) { margin-top:12px; }
+  .year { font-weight:500; font-size:1rem; }
+  .description { white-space:pre-line; }
+  @media(max-width:760px) {
+    .lc-viewer { padding:56px 12px 64px; }
+    figure { flex-direction:column; align-items:center; gap:16px; }
+    .original { --available:calc(100dvh - 120px); }
+    figure:has(figcaption:not([hidden])) .original { max-width:100%; --available:calc(74dvh - 132px); }
+    figcaption { flex:none; width:100%; max-width:42ch; max-height:25dvh; }
+    .prev, .next { top:auto; bottom:10px; }
+    .prev { left:calc(50% - 62px); }
+    .next { right:calc(50% - 62px); }
+  }
 </style>

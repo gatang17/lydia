@@ -1,8 +1,7 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import CritterCta from '../components/CritterCta.astro';
+import PortfolioFooter from '../components/PortfolioFooter.astro';
 import site from '../data/site.json';
 
 interface Props { title?: string; description?: string; image?: string; cta?: false | string }
@@ -29,7 +28,6 @@ const ogImage = new URL(image, Astro.site ?? Astro.url).href;
     <main id="main">
       <slot />
     </main>
-    {cta !== false && <CritterCta bg={cta} />}
-    <Footer />
+    <PortfolioFooter cta={cta} />
   </body>
 </html>

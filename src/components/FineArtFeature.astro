@@ -1,0 +1,85 @@
+---
+import Icon from './Icon.astro';
+import Scallops from './Scallops.astro';
+import copy from '../data/fine-art.json';
+import { getFineArt } from '../lib/fine-art';
+const { cover } = await getFineArt();
+interface Props { next?: string }
+const { next } = Astro.props;
+---
+{cover && (
+  <section id="fine-art" class="bg-brand" aria-labelledby="art-heading">
+    <!-- The yellow edge is the last part of Work, above the picture. -->
+    <svg class="cloud" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="var(--secondary)" d="M0 0H1200V25
+        C1200 116 1034 155 982 99
+        C973 89 971 90 962 102
+        C915 165 799 168 750 119
+        C740 109 736 110 727 121
+        C673 195 528 195 473 121
+        C464 110 460 109 450 119
+        C401 168 285 165 238 102
+        C229 90 227 89 218 99
+        C166 155 0 116 0 25Z"/>
+    </svg>
+    <div class="container feature">
+      <a class="art" href="/fine-art/" aria-label={copy.link}>
+        <img src={cover.image} alt={cover.alt} loading="lazy" decoding="async"/>
+      </a>
+      <div class="copy">
+        <h2 id="art-heading">{copy.title}<span class="dot">.</span></h2>
+        {copy.intro && <p>{copy.intro}</p>}
+        <a class="btn btn-ink" href="/fine-art/">{copy.link} <Icon name="arrowUpRight" /></a>
+      </div>
+    </div>
+    <Scallops from="var(--brand)" to={next ?? 'var(--secondary)'} flip={!!next} />
+  </section>
+)}
+{!cover && next && (
+  <div class="empty-art-transition">
+    <Scallops from="var(--secondary)" to={next} flip />
+  </div>
+)}
+<style>
+  .empty-art-transition { padding-top: clamp(48px, 6vw, 96px); }
+  #fine-art {
+    --depth: clamp(94px, 13vw, 196px);
+    position: relative;
+    isolation: isolate;
+    margin-top: clamp(56px, 6vw, 104px);
+    scroll-margin-top: 78px;
+  }
+  .cloud {
+    position: absolute;
+    inset: -1px 0 auto;
+    width: 100%;
+    height: var(--depth);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(36px, 7vw, 112px);
+    align-items: center;
+    padding-top: calc(var(--depth) * .5);
+    padding-bottom: clamp(56px, 6vw, 96px);
+  }
+  .art { display: block; position: relative; background: var(--paper); overflow: hidden;
+    box-shadow: clamp(8px, 1vw, 16px) clamp(8px, 1vw, 16px) 0 var(--accent); }
+  .art img { width: 100%; height: auto; transition: transform .4s ease; }
+  .art:hover img, .art:focus-visible img { transform: scale(1.035); }
+  .copy { padding-top: calc(var(--depth) * .55); }
+  h2 { font-size: clamp(3rem, 7.3vw, 7rem); }
+  p { max-width: 34ch; font-size: clamp(1.12rem, 1.6vw, 1.42rem); margin: 20px 0 0; }
+  .btn { margin-top: 30px; }
+  @media (max-width: 700px) {
+    #fine-art { --depth: clamp(72px, 19vw, 100px); }
+    .feature { grid-template-columns: 1fr; gap: 42px; }
+    .art { width: min(94%, 400px); margin-inline: auto; }
+    .copy { padding: 0 3%; }
+    h2 { font-size: clamp(3.1rem, 14vw, 4.5rem); }
+    p { margin-top: 12px; }
+    .btn { margin-top: 22px; }
+  }
+</style>

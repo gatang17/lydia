@@ -1,8 +1,11 @@
 ---
+import { getFineArt } from '../lib/fine-art';
 import Icon from './Icon.astro';
 import site from '../data/site.json';
+const { cover: fineArtCover } = await getFineArt();
 const links = [
   { href: '/work/', label: 'Work' },
+  ...(fineArtCover ? [{ href: '/fine-art/', label: 'Fine Art' }] : []),
   { href: '/services/', label: 'Services' },
   { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact' },
