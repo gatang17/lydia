@@ -4,8 +4,8 @@ import Scallops from './Scallops.astro';
 import copy from '../data/fine-art.json';
 import { getFineArt } from '../lib/fine-art';
 const { cover } = await getFineArt();
-interface Props { next?: string }
-const { next } = Astro.props;
+interface Props { next?: string; edge?: string }
+const { next, edge } = Astro.props;
 ---
 {cover && (
   <section id="fine-art" class="bg-brand" aria-labelledby="art-heading">
@@ -32,12 +32,12 @@ const { next } = Astro.props;
         <a class="btn btn-ink" href="/fine-art/">{copy.link} <Icon name="arrowUpRight" /></a>
       </div>
     </div>
-    <Scallops from="var(--brand)" to={next ?? 'var(--secondary)'} flip={!!next} />
+    <Scallops from="var(--brand)" to={next ?? 'var(--secondary)'} flip={!!next} edge={edge} />
   </section>
 )}
 {!cover && next && (
   <div class="empty-art-transition">
-    <Scallops from="var(--secondary)" to={next} flip />
+    <Scallops from="var(--secondary)" to={next} flip edge={edge} />
   </div>
 )}
 <style>

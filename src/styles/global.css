@@ -139,9 +139,14 @@ p { margin: 0 0 1em; }
   color: var(--paper);
   border-color: var(--paper);
 }
-#main .bg-secondary .text-link,
-#main .selected-projects .text-link {
+#main .bg-secondary .text-link {
   color: var(--green);
 }
+/* Green and red side by side vibrate, so the red section uses yellow instead */
+#main .selected-projects .card .arrow {
+  background: var(--secondary);
+  color: var(--ink);
+}
+#main .selected-projects .text-link { color: var(--secondary); }
 #main .tools li { border-color: var(--green); }
-#main .selected-projects :focus-visible { outline-color: var(--green); }
+#main .selected-projects :focus-visible { outline-color: var(--secondary); }

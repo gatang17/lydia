@@ -77,7 +77,7 @@ const countFor = (slug: string) => projects.filter((p) => p.data.category === sl
       </div>
     </div>
 
-    <FineArtFeature next="var(--paper)" />
+    <FineArtFeature next="var(--accent)" edge="var(--secondary)" />
   </section>
 
   <section id="selected-projects" class="section selected-projects" aria-labelledby="selected-title">
@@ -92,7 +92,7 @@ const countFor = (slug: string) => projects.filter((p) => p.data.category === sl
     </div>
   </section>
 
-  <Scallops from="var(--paper)" to="var(--brand)" count={3} flip />
+  <Scallops from="var(--accent)" to="var(--brand)" count={3} flip edge="var(--secondary)" />
 
   <!-- ABOUT TEASER -->
   <section class="section bg-brand about">
@@ -142,12 +142,13 @@ const countFor = (slug: string) => projects.filter((p) => p.data.category === sl
   .section-head p { max-width: 34ch; margin: 0; }
   .h3 { font-size: var(--fs-h3); }
   #work { padding-bottom: 0; }
+  /* Red section: no green here; accents go yellow, text goes cream */
   .selected-projects {
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--accent);
+    color: var(--paper);
     padding-top: clamp(32px, 4vw, 64px);
   }
-  .selected-projects .dot { color: var(--accent); }
+  .selected-projects .dot { color: var(--secondary); }
   .selected { margin-bottom: 32px; }
   .cat-grid, .project-grid { display: grid; gap: var(--gap); }
   .cat-grid { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
