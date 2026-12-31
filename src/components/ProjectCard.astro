@@ -56,7 +56,7 @@ const slides = sources.map(image => ({
         <!-- Apparel only: commission something similar (not a shop, so no "order") -->
         <div class="request">
           <p>Want something like this?</p>
-          <a class="btn btn-ink request-btn" href="#">Request a similar design</a>
+          <a class="btn request-btn" href="#">Request a similar design</a>
         </div>
       </figcaption>
     </figure>
@@ -214,6 +214,9 @@ const slides = sources.map(image => ({
   .description { white-space:pre-line; }
   .request { padding-top:12px; }
   .request p { font-weight:600; margin-bottom:12px; }
+  /* Green on the light viewer, yellow on hover like the other buttons */
+  .request-btn { background:var(--green); color:var(--paper); }
+  .request-btn:hover, .request-btn:focus-visible { background:var(--secondary); color:var(--ink); }
   @media(max-width:760px) {
     .lc-viewer { padding:56px 12px 64px; }
     figure { flex-direction:column; align-items:center; gap:16px; }
