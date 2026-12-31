@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { categoryLabel } from '../lib/categories';
+import site from '../data/site.json';
 interface Props {
   slug: string;
   title: string;
@@ -21,7 +22,7 @@ for (const item of gallery) {
 // Show the full cover first, retaining any caption it already has.
 const sources = [...new Set([cover, ...images.keys()])].filter(Boolean);
 const slides = sources.map(image => ({
-  image, title: title.trim(), year: year?.toString() ?? '',
+  image, title: title.trim(), year: year?.toString() ?? '', category,
   description: images.get(image) || summary?.trim() || ''
 }));
 ---
@@ -43,7 +44,7 @@ const slides = sources.map(image => ({
 
 {/* Both Work and Selected Projects start at index 1. Use one dialog per grid. */}
 {index === 1 && (
-  <dialog class="lc-viewer" aria-label="Artwork viewer">
+  <dialog class="lc-viewer" aria-label="Artwork viewer" data-email={site.email}>
     <button type="button" class="exit" aria-label="Close artwork" autofocus><Icon name="close" /></button>
     <button type="button" class="prev" aria-label="Previous image"><Icon name="arrowLeft" /></button>
     <figure>
@@ -52,6 +53,11 @@ const slides = sources.map(image => ({
         <h2></h2>
         <p class="year"></p>
         <p class="description"></p>
+        <!-- Apparel only: commission something similar (not a shop, so no "order") -->
+        <div class="request">
+          <p>Want something like this?</p>
+          <a class="btn btn-ink request-btn" href="#">Request a similar design</a>
+        </div>
       </figcaption>
     </figure>
     <button type="button" class="next" aria-label="Next image"><Icon name="arrowRight" /></button>
@@ -60,7 +66,7 @@ const slides = sources.map(image => ({
 )}
 
 <script>
-  type Slide = { image: string; title: string; year: string; description: string };
+  type Slide = { image: string; title: string; year: string; description: string; category?: string };
   document.querySelectorAll<HTMLDialogElement>('dialog.lc-viewer').forEach(modal => {
     const grid = modal.parentElement;
     if (!grid || typeof modal.showModal !== 'function') return;
@@ -70,6 +76,8 @@ const slides = sources.map(image => ({
     const back = modal.querySelector<HTMLButtonElement>('.prev')!;
     const next = modal.querySelector<HTMLButtonElement>('.next')!;
     const close = modal.querySelector<HTMLButtonElement>('.exit')!;
+    const request = modal.querySelector<HTMLElement>('.request')!;
+    const requestBtn = modal.querySelector<HTMLAnchorElement>('.request-btn')!;
     const cards = Array.from(grid.querySelectorAll<HTMLAnchorElement>('[data-lc-slides]'));
     let slides: Slide[] = [];
     let active = 0;
@@ -82,7 +90,7 @@ const slides = sources.map(image => ({
     function show(n: number) {
       if (!slides.length) return;
       active = (n + slides.length) % slides.length;
-      const { image, title, year, description } = slides[active];
+      const { image, title, year, description, category } = slides[active];
       photo.alt = title || description || 'Artwork';
       photo.src = image;
       const field = (selector: string, value: string) => {
@@ -93,7 +101,14 @@ const slides = sources.map(image => ({
       field('h2', title);
       field('.year', year);
       field('.description', description);
-      caption.hidden = !(title || year || description);
+      const isApparel = category === 'apparel-design' && !!modal.dataset.email;
+      request.hidden = !isApparel;
+      if (isApparel) {
+        // Subject names the design so Lydia knows which one they mean
+        const subject = encodeURIComponent(`Design request: ${title}`);
+        requestBtn.href = `mailto:${modal.dataset.email}?subject=${subject}`;
+      }
+      caption.hidden = !(title || year || description || isApparel);
       caption.scrollTop = 0;
       next.hidden = back.hidden = slides.length < 2;
       status.textContent = `${photo.alt}, image ${active + 1} of ${slides.length}`;
@@ -197,6 +212,8 @@ const slides = sources.map(image => ({
   figcaption > :not([hidden]) ~ :not([hidden]) { margin-top:12px; }
   .year { font-weight:500; font-size:1rem; }
   .description { white-space:pre-line; }
+  .request { padding-top:12px; }
+  .request p { font-weight:600; margin-bottom:12px; }
   @media(max-width:760px) {
     .lc-viewer { padding:56px 12px 64px; }
     figure { flex-direction:column; align-items:center; gap:16px; }
