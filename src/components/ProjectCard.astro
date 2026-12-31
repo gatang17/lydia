@@ -166,7 +166,9 @@ const slides = sources.map(image => ({
   .meta p { margin: 6px 0 0; font-size: .875rem; }
   .arrow { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); transition: transform .15s; }
   .arrow :global(svg) { width: 14px; height: 14px; }
-  .card a:hover .arrow { transform: rotate(45deg); }
+  /* Arrow rests flat (pointing right) and tilts up to 37° on hover, like it's about to leave */
+  .arrow :global(svg) { transform: rotate(45deg); transition: transform .2s ease; }
+  .card a:hover .arrow :global(svg), .card a:focus-visible .arrow :global(svg) { transform: rotate(8deg); }
 
   .lc-viewer:not([open]), .lc-viewer [hidden] { display:none !important; }
   .lc-viewer { --rail:clamp(54px,5vw,92px); --gutter:clamp(24px,4vw,64px);

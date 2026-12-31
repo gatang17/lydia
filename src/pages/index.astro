@@ -161,7 +161,9 @@ const countFor = (slug: string) => projects.filter((p) => p.data.category === sl
   .cat-meta p { margin: 6px 0 0; font-size: .95rem; }
   .arrow { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); transition: transform .15s; }
   .arrow :global(svg) { width: 16px; height: 16px; }
-  .cat:hover .arrow { transform: rotate(45deg); }
+  /* Arrow rests flat (pointing right) and tilts up to 37° on hover, like it's about to leave */
+  .arrow :global(svg) { transform: rotate(45deg); transition: transform .2s ease; }
+  .cat:hover .arrow :global(svg), .cat:focus-visible .arrow :global(svg) { transform: rotate(8deg); }
 
   /* About teaser */
   .about-grid { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
