@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import PortfolioFooter from '../components/PortfolioFooter.astro';
 import site from '../data/site.json';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props { title?: string; description?: string; image?: string; cta?: false | string }
 const { title, description = `${site.name}, ${site.role.toLowerCase()}. Bold colors, playful shapes and designs full of character.`, image = '/uploads/claw-machine.jpg', cta = 'var(--secondary)' } = Astro.props;
@@ -29,5 +30,7 @@ const ogImage = new URL(image, Astro.site ?? Astro.url).href;
       <slot />
     </main>
     <PortfolioFooter cta={cta} />
+    <!-- Vercel Web Analytics: visits show up in the Vercel dashboard, Analytics tab -->
+    <Analytics />
   </body>
 </html>
